@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מלכת הנישנושים – הארון של מאי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* art-ui tokens (same as the battle screen) */
+  :root{
+    --font:'Heebo',system-ui,sans-serif;
+    --panel:#141B2E; --surface:#1E2742; --surface-hi:#26315A; --surface-lo:#171E36;
+    --line:#39456A; --line-off:#2A3350;
+    --gold:#E2C178; --cream:#F2E8D5; --muted:#B9B2A3; --dim:#8C8778;
+    --salty:#F7C531; --sweet:#B07A44; --spicy:#E2231A; --plain:#C9CBCE;
+    --b:3px; --r:6px; --r-in:4px; --shadow:0 3px 0 rgba(5,8,16,.45);
+    --t-name:25px; --t-action:22px; --t-msg:21px; --t-value:19px; --t-desc:17px; --t-tag:15px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0B0F1A;color:var(--cream);font-family:var(--font);overflow:hidden}
+  #wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+  #stage{position:relative;width:1440px;height:810px;flex:none;transform-origin:center center;overflow:hidden}
+  #game{position:absolute;inset:0;width:1440px;height:810px;image-rendering:pixelated}
+  .ic{image-rendering:pixelated;display:block;flex:none}
+  .ic-m{width:36px;height:36px} .ic-s{width:24px;height:24px}
+  bdi{unicode-bidi:isolate}
+  [hidden]{display:none!important}
+
+  .panel{position:absolute;background:var(--panel);border:var(--b) solid var(--gold);border-radius:var(--r);box-shadow:var(--shadow)}
+  #closet{right:24px;top:24px;bottom:24px;width:516px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+  .head{display:flex;align-items:center;justify-content:space-between}
+  .head h1{margin:0;font-size:var(--t-name);font-weight:700}
+  #close{width:auto;padding:6px 14px;grid-template-columns:auto}
+
+  /* tabs: two of the same button component, the active one is "selected" */
+  #tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tab{font-family:var(--font);font-size:var(--t-value);font-weight:700;color:var(--muted);background:var(--surface-lo);border:var(--b) solid var(--line);
+       border-radius:var(--r-in);padding:8px 12px;cursor:pointer;display:flex;justify-content:center;gap:8px}
+  .tab.on{color:var(--cream);border-color:var(--gold);background:var(--surface-hi)}
+  .tab .n{color:var(--gold)}
+
+  /* equipped slots */
+  .lbl{font-size:var(--t-tag);color:var(--muted)}
+  #slots{display:flex;gap:10px}
+  .slot{flex:1;height:54px;border:var(--b) dashed var(--line);border-radius:var(--r-in);background:var(--surface-lo);display:grid;place-items:center;cursor:pointer;position:relative}
+  .slot.full{border-style:solid;border-color:var(--gold);background:var(--surface)}
+  .slot .x{position:absolute;top:2px;left:5px;font-size:13px;color:var(--dim)}
+  .slot.full:hover .x{color:var(--cream)}
+
+  /* the grid of things to choose from */
+  #grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:auto;flex:1;align-content:start;padding:2px}
+  .act{position:relative;display:grid;grid-template-columns:44px 1fr auto;align-items:center;column-gap:10px;padding:5px 10px;min-height:58px;min-width:0;
+       background:var(--surface);border:var(--b) solid var(--line);border-radius:var(--r-in);box-shadow:0 3px 0 #0A0E19;color:var(--cream);font-family:var(--font);text-align:right;cursor:pointer}
+  .act .tile{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--r-in);background:#151C33;border:2px solid var(--line)}
+  .act .t{font-size:18px;font-weight:700;line-height:1.12}
+  .act .d{font-size:var(--t-tag);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .act .txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .act[data-flav=salty] .tile{border-color:var(--salty);background:#2E2A18}
+  .act[data-flav=sweet] .tile{border-color:var(--sweet);background:#2A2018}
+  .act[data-flav=spicy] .tile{border-color:var(--spicy);background:#2E1818}
+  .act[data-flav=plain] .tile{border-color:var(--plain);background:#22283A}
+  .act:hover:not(:disabled), .act:focus-visible, .act.sel{border-color:var(--gold);background:var(--surface-hi);outline:none}
+  .act:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+  .act.on{border-color:var(--gold)}
+  .act .chk{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:#141B2E}
+  .act.on .chk{background:var(--gold);border-color:var(--gold)}
+  .act.locked{cursor:default;background:#1A2038;border-color:var(--line-off);box-shadow:none}
+  .act.locked .tile, .act.locked .t{opacity:.42}
+  .act.locked .tile img{filter:brightness(0) invert(.35)}
+  .act.locked .d{color:var(--dim)}
+
+  #info{min-height:74px;background:var(--surface-lo);border:var(--b) solid var(--line);border-radius:var(--r-in);padding:10px 14px;font-size:var(--t-desc);line-height:1.45}
+  #info b{font-size:var(--t-value)}
+  #info .eff{color:var(--gold)}
+
+  .say{position:absolute;padding:8px 14px;font-size:20px;font-weight:700;background:var(--cream);color:#2A1A10;border:var(--b) solid #3A2618;border-radius:var(--r);white-space:nowrap;transform:translate(-50%,-100%);pointer-events:none;box-shadow:var(--shadow)}
+  .say:after{content:'';position:absolute;bottom:-12px;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#3A2618}
+
+  #tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  #tools button{font-family:var(--font);font-size:14px;padding:6px 12px;border-radius:6px;border:1px solid #3a4570;background:#1E2742;color:var(--cream);cursor:pointer}
+  #note{font-size:13px;color:var(--dim);text-align:center;max-width:92vw}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="game" width="480" height="270"></canvas>
+    <div class="panel" id="closet">
+      <div class="head"><h1>הארון של מאי</h1><button class="act" id="close"><span class="t">סגירה</span></button></div>
+      <div id="tabs" role="tablist">
+        <button class="tab on" data-tab="moves" role="tab">מהלכים <span class="n" id="nMoves"></span></button>
+        <button class="tab" data-tab="acc" role="tab">אביזרים <span class="n" id="nAcc"></span></button>
+      </div>
+      <div><div class="lbl" id="slotLbl"></div><div id="slots"></div></div>
+      <div id="grid"></div>
+      <div id="info"></div>
+    </div>
+  </div>
+  <div id="tools">
+    <button id="tAll">לפתוח את כל המהלכים והאביזרים</button>
+    <button id="tReset">מההתחלה (רמה 5, אחרי עולם 2)</button>
+  </div>
+  <div id="note">אב־טיפוס של מסך הארון. הכפתורים בשורה הזו הם להדגמה בלבד.</div>
+</div>
+
+<script>
+__ICONS__
+const PACK = __PACK__;
+{
+const K = 3, $ = id => document.getElementById(id);
+const FLAV = {salty:'מלוח', sweet:'מתוק', spicy:'חריף', plain:'בלי טעם'};
+/* game-design.md, "מהלכים v1" and "אביזרים" */
+const MOVES = [
+  {id:'pretzel',   he:'בייגלה',              flav:'salty', cost:0, eff:'4 נזק',             lock:null},
+  {id:'hoodie',    he:'התכרבלות בסווטשירט',  flav:'plain', cost:1, eff:'המכה הבאה חצי נזק', lock:null},
+  {id:'seeds',     he:'מטר גרעינים',         flav:'salty', cost:2, eff:'9 נזק',             lock:{lv:2}},
+  {id:'glasses',   he:'משקפיים על העיניים',  flav:'plain', cost:1, eff:'המהלך הבא ×1.5',    lock:{bag:1}},
+  {id:'chocbite',  he:'ביס שוקולד',          flav:'sweet', cost:0, eff:'3 נזק, ריפוי 2',    lock:{lv:3}},
+  {id:'cracker',   he:'קרקר שובר',           flav:'salty', cost:2, eff:'6 נזק, מתעלם מהגנה', lock:{bag:2}},
+  {id:'saltwave',  he:'גל מלח',              flav:'salty', cost:3, eff:'13 נזק',            lock:{lv:4}},
+  {id:'chocsyrup', he:'סירופ שוקולד',        flav:'sweet', cost:2, eff:'6 נזק, ריפוי 4',    lock:{lv:5}},
+  {id:'chilisauce',he:"רוטב צ'ילי",          flav:'spicy', cost:0, eff:'2 נזק, שורף 2',     lock:{bag:3}},
+  {id:'pancake',   he:'פנקייק',              flav:'sweet', cost:3, eff:'ריפוי 12',          lock:{lv:6}},
+  {id:'tabasco',   he:'טבסקו',               flav:'spicy', cost:2, eff:'5 נזק, שורף 4',     lock:{lv:7}},
+  {id:'chiligross',he:"צ'ילי גרוס",          flav:'spicy', cost:3, eff:'8 נזק, שורף 6',     lock:{bag:4}},
+];
+const ACC = [
+  {id:'pouch',    he:"פאוץ'",              eff:'מתחילים קרב עם 1+ קראנץ\'', lock:{bag:1}},
+  {id:'slippers', he:'נעלי בית פרוותיות',  eff:'6+ חיים מקסימליים',         lock:{bag:2}},
+  {id:'bracelet', he:'צמיד שוקולד',        eff:'מהלכים מתוקים מרפאים עוד 2', lock:{bag:3}},
+  {id:'nails',    he:'לק אדום',            eff:'שריפה 2+',                  lock:{bag:4}},
+  {id:'shaker',   he:'מלחייה',             eff:'מהלכים מלוחים 2+ נזק',      lock:{bag:5}},
+  {id:'bag',      he:'תיק נישנושים',       eff:'1+ רוגלך לכל יציאה',        lock:{friends:true}},
+];
+const ACC_ORDER = ACC.map(a=>a.id);
+const WORLD = ['', 'גינת הבצל', 'ביצת החמוצים', 'שדות החציל', 'מפרץ הסושי', 'טירת הגוואקמולי'];
+let S;
+function reset(){ S = {tab:'moves', level:5, world:2, friends:false, all:false, moves:['pretzel','hoodie','seeds','cracker'], acc:['slippers'], focus:null}; }
+const open = it => S.all || !it.lock || (it.lock.lv && S.level >= it.lock.lv) || (it.lock.bag && S.world >= it.lock.bag) || (it.lock.friends && S.friends);
+const lockText = l => l.lv ? `נפתח ברמה <bdi>${l.lv}</bdi>` : l.bag ? `שקית מוחבאת ב${WORLD[l.bag]}` : 'מוצאים את כל 5 החברות';
+
+/* ---------- canvas: background + Mai (x2) on the rug ---------- */
+const IMG = {}; const cv = $('game'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+function load(){ return Promise.all(Object.entries(PACK).map(([k,src])=>new Promise(r=>{const i=new Image(); i.onload=()=>{IMG[k]=i; r();}; i.src=src;}))); }
+const maiKey = () => 'mai_' + ([...S.acc].sort((a,b)=>ACC_ORDER.indexOf(a)-ACC_ORDER.indexOf(b)).join('_') || 'none');
+let T = 0, last = performance.now(), spark = null;
+function frame(now){ const dt = Math.min(50, now-last); last = now; T += dt;
+  g.drawImage(IMG.bg_closet, 0, 0);
+  const m = IMG[maiKey()], bob = Math.round(Math.sin(T/420)) ;
+  g.fillStyle = 'rgba(58,38,24,.28)'; g.beginPath(); g.ellipse(170, 252, 40, 6, 0, 0, 7); g.fill();
+  if(m) g.drawImage(m, 170 - 64, 256 - 192 + bob, 128, 192);
+  if(spark){ spark.t += dt; const p = spark.t/420; if(p>=1) spark = null; else {
+    for(let i=0;i<14;i++){ const a = i/14*Math.PI*2, r = 18 + p*46; g.fillStyle = i%2 ? '#FFF6C8' : '#E2C178';
+      g.fillRect(Math.round(170 + Math.cos(a)*r*.8), Math.round(150 + Math.sin(a)*r*1.1), p<.6?3:2, p<.6?3:2); } } }
+  requestAnimationFrame(frame); }
+function say(text){ document.querySelectorAll('.say').forEach(e=>e.remove()); const el = document.createElement('div'); el.className='say'; el.dir='auto'; el.textContent = text;
+  el.style.left = 170*K+'px'; el.style.top = 58*K+'px'; $('stage').appendChild(el); setTimeout(()=>el.remove(), 1500); }
+
+/* ---------- panel ---------- */
+const LIST = () => S.tab==='moves' ? MOVES : ACC;
+const EQ = () => S.tab==='moves' ? S.moves : S.acc;
+const MAX = () => S.tab==='moves' ? 4 : 2;
+const byId = id => MOVES.concat(ACC).find(x=>x.id===id);
+function costHTML(m){ return m.cost ? Array(m.cost).fill(icon('crunch')).join('') : '<span class="d">חינם</span>'; }
+function render(){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.dataset.tab===S.tab));
+  $('nMoves').innerHTML = `<bdi>${S.moves.length}/4</bdi>`; $('nAcc').innerHTML = `<bdi>${S.acc.length}/2</bdi>`;
+  $('slotLbl').textContent = S.tab==='moves' ? 'ארבעת המהלכים שלוקחים לקרב' : 'שני אביזרים שמאי לובשת';
+  const eq = EQ();
+  $('slots').innerHTML = Array.from({length:MAX()}, (_,i)=>{ const it = eq[i] && byId(eq[i]);
+    return `<div class="slot ${it?'full':''}" data-i="${i}" title="${it?it.he:'ריק'}">${it?`${icon(it.id)}<span class="x">✕</span>`:''}</div>`; }).join('');
+  $('grid').innerHTML = LIST().map(it=>{ const o = open(it), on = eq.includes(it.id);
+    const d = !o ? (it.lock.lv ? `רמה <bdi>${it.lock.lv}</bdi>` : it.lock.bag ? `שקית · עולם <bdi>${it.lock.bag}</bdi>` : 'כל 5 החברות') : S.tab==='moves' ? `${FLAV[it.flav]} · ${it.cost ? `<bdi>${it.cost}</bdi> קראנץ'` : 'חינם'}` : 'אביזר';
+    return `<button class="act ${on?'on':''} ${o?'':'locked'}" data-id="${it.id}" ${it.flav?`data-flav="${it.flav}"`:''}>
+      <span class="tile">${icon(it.id)}</span><span class="txt"><span class="t">${it.he}</span><span class="d">${d}</span></span>
+      <span class="chk">${on?'✓':''}</span></button>`; }).join('');
+  document.querySelectorAll('#grid .act').forEach(b=>{ b.onclick = () => pick(b.dataset.id); b.onmouseenter = () => { S.focus = b.dataset.id; info(); }; });
+  document.querySelectorAll('.slot.full').forEach(s=>s.onclick = () => { const id = EQ()[+s.dataset.i]; pick(id); });
+  info();
+}
+function info(msg){
+  if(msg){ $('info').innerHTML = msg; return; }
+  const it = S.focus && byId(S.focus);
+  if(!it || !LIST().includes(it)){ $('info').innerHTML = S.tab==='moves' ? 'נגיעה במהלך מוסיפה או מורידה אותו. בקרב יש מקום ל-<bdi>4</bdi>.' : 'אפשר ללבוש <bdi>2</bdi> אביזרים בבת אחת, ורואים אותם על מאי.'; return; }
+  const o = open(it);
+  $('info').innerHTML = `<b>${it.he}</b> ${S.tab==='moves'?`· ${FLAV[it.flav]} · ${costHTML(it).replace(/<img/g,'<img style="display:inline-block;vertical-align:middle"')}`:''}<br>
+    <span class="eff">${it.eff}</span>${o?'':` · ${lockText(it.lock)}`}`;
+}
+function pick(id){
+  const it = byId(id), eq = EQ(); S.focus = id;
+  if(!open(it)){ info(`<b>${it.he}</b> עוד נעול: ${lockText(it.lock)}.`); return; }
+  const i = eq.indexOf(id);
+  if(i >= 0){ if(S.tab==='moves' && eq.length===1){ info('צריך לפחות מהלך אחד לקרב.'); return; } eq.splice(i,1); }
+  else if(eq.length >= MAX()){ info(S.tab==='moves' ? 'ארבע המשבצות מלאות. נגעי במהלך מסומן (או במשבצת) כדי להוריד אותו.' : 'כבר יש שני אביזרים. נגעי באחד כדי להוריד אותו.'); return; }
+  else { eq.push(id); if(S.tab==='acc'){ spark = {t:0}; if(id==='bag') say('נישנושיםםםם!'); } }
+  render();
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick = () => { S.tab = t.dataset.tab; S.focus = null; render(); });
+$('close').onclick = () => say('מה יש בזה?');
+$('tAll').onclick = () => { S.all = true; S.friends = true; render(); };
+$('tReset').onclick = () => { reset(); render(); };
+function fit(){ const s = Math.min((innerWidth-16)/1440, (innerHeight-80)/810); const st = $('stage');
+  st.style.transform = `scale(${s})`; st.style.margin = `${(810*s-810)/2}px ${(1440*s-1440)/2}px`; }
+addEventListener('resize', fit);
+reset(); fit(); render();
+load().then(()=>requestAnimationFrame(frame));
+}
+</script>
+</body>
+</html>

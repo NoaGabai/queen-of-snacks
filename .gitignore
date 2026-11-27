@@ -7,3 +7,7 @@ __pycache__/
 assets/photos/
 assets/kitchen/photos_real.png
 assets/kitchen/photo_*.jpg
+
+# קבצים זמניים של המעבר ל-Claude Code (לא חלק מהמשחק)
+Claude outputs/
+.qos.bundle

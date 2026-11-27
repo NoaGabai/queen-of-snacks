@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מלכת הנישנושים – הטלפון של מאי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --font:'Heebo',system-ui,sans-serif;
+    --panel:#141B2E; --surface:#1E2742; --surface-hi:#26315A; --surface-lo:#171E36; --line:#39456A;
+    --gold:#E2C178; --cream:#F2E8D5; --muted:#B9B2A3; --dim:#8C8778; --red:#F0413C;
+    --b:3px; --r:6px; --r-in:4px; --shadow:0 3px 0 rgba(5,8,16,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0B0F1A;color:var(--cream);font-family:var(--font);overflow:hidden}
+  #wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+  #stage{position:relative;width:1440px;height:810px;flex:none;transform-origin:center center;overflow:hidden}
+  canvas{position:absolute;inset:0;width:1440px;height:810px;image-rendering:pixelated}
+  .ic{image-rendering:pixelated;display:block;flex:none}
+  .ic-m{width:36px;height:36px} .ic-s{width:24px;height:24px}
+  bdi{unicode-bidi:isolate}
+  [hidden]{display:none!important}
+  .panel{position:absolute;background:var(--panel);border:var(--b) solid var(--gold);border-radius:var(--r);box-shadow:var(--shadow)}
+  .act{display:flex;align-items:center;gap:10px;padding:8px 16px;background:var(--surface);border:var(--b) solid var(--line);border-radius:var(--r-in);
+       box-shadow:0 3px 0 #0A0E19;color:var(--cream);font-family:var(--font);font-size:20px;font-weight:700;cursor:pointer}
+  .act:hover,.act:focus-visible{border-color:var(--gold);background:var(--surface-hi);outline:none}
+  .act:active{transform:translateY(3px);box-shadow:none}
+  .act.gold{border-color:var(--gold)}
+
+  #phoneBtn{position:absolute;right:24px;top:24px;padding:8px}
+  #dim{position:absolute;inset:0;background:rgba(11,15,26,.55);opacity:0;transition:opacity .25s;pointer-events:none}
+  #dim.on{opacity:1;pointer-events:auto}
+  /* the handset: a pixel sprite at x3, slides up from below */
+  #phone{position:absolute;left:534px;top:810px;width:372px;height:684px;transition:top .35s steps(7);image-rendering:pixelated}
+  #phone.on{top:63px}
+  #phone img.body{width:372px;height:684px;image-rendering:pixelated;display:block}
+  .app{position:absolute;top:123px;width:84px;height:110px;background:none;border:0;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .app span{font-size:15px;font-weight:700;color:#3A2618;line-height:1.1;text-align:center}
+  .app:focus-visible{outline:3px solid var(--gold);border-radius:12px}
+  .app .hit{width:72px;height:72px;border-radius:18px}
+  .app:hover .hit{box-shadow:0 0 0 3px var(--gold)}
+  #closePhone{position:absolute;left:132px;top:618px;width:108px;height:30px;background:none;border:0;cursor:pointer}
+
+  /* full-screen apps */
+  .screen{position:absolute;inset:0}
+  .bar{position:absolute;right:24px;top:24px;left:24px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+  .bar>*{pointer-events:auto}
+  .title{padding:10px 18px;font-size:25px;font-weight:700;display:flex;align-items:center;gap:10px;position:static}
+  #pins button{position:absolute;width:60px;height:78px;background:none;border:0;cursor:pointer;padding:0}
+  #pins button:focus-visible{outline:3px solid var(--gold)}
+  .say{position:absolute;padding:8px 14px;font-size:20px;font-weight:700;background:var(--cream);color:#2A1A10;border:var(--b) solid #3A2618;border-radius:var(--r);white-space:nowrap;transform:translate(-50%,-100%);pointer-events:none;box-shadow:var(--shadow)}
+  .say:after{content:'';position:absolute;bottom:-12px;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#3A2618}
+
+  #confirm{left:50%;top:50%;transform:translate(-50%,-50%);width:520px;padding:22px 24px;display:flex;flex-direction:column;gap:14px;text-align:center;z-index:5}
+  #confirm h2{margin:0;font-size:25px;color:var(--gold)} #confirm p{margin:0;font-size:20px;line-height:1.4}
+  #confirm .row{display:flex;gap:12px;justify-content:center}
+
+  #saves{left:50%;top:50%;transform:translate(-50%,-50%);width:640px;padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+  #saves h2{margin:0 0 4px;font-size:25px;display:flex;align-items:center;gap:10px}
+  .slot{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:10px 14px;background:var(--surface-lo);border:var(--b) solid var(--line);border-radius:var(--r-in)}
+  .slot.on{border-color:var(--gold)}
+  .slot .n{font-size:22px;font-weight:700;color:var(--gold)} .slot .m{font-size:17px;color:var(--muted);line-height:1.35} .slot .m b{color:var(--cream);font-size:19px}
+  .slot .tag{font-size:15px;color:var(--gold)}
+  #saves .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:6px}
+  #saves .row .act{font-size:17px;justify-content:center;padding:8px}
+
+  #toast{left:50%;bottom:28px;transform:translateX(-50%);padding:10px 20px;font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px;opacity:0;transition:opacity .2s}
+  #toast.on{opacity:1}
+  #tools{display:flex;gap:8px} #tools button{font-family:var(--font);font-size:14px;padding:6px 12px;border-radius:6px;border:1px solid #3a4570;background:#1E2742;color:var(--cream);cursor:pointer}
+  #note{font-size:13px;color:var(--dim);text-align:center;max-width:92vw}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="game" width="480" height="270"></canvas>
+    <button class="act" id="phoneBtn" aria-label="הטלפון"></button>
+    <div id="dim"></div>
+    <div id="phone" aria-hidden="true">
+      <img class="body" alt="">
+      <button class="app" data-app="map"     style="right:237px"><div class="hit"></div><span>מפת<br>הנישנושים</span></button>
+      <button class="app" data-app="express" style="right:141px"><div class="hit"></div><span>נישנוש<br>אקספרס</span></button>
+      <button class="app" data-app="saves"   style="right:45px"><div class="hit"></div><span>שמירות</span></button>
+      <button id="closePhone" aria-label="לסגור את הטלפון"></button>
+    </div>
+
+    <div class="screen" id="mapScreen" hidden>
+      <canvas id="mapCv" width="480" height="270"></canvas>
+      <div id="pins"></div>
+      <div class="bar"><div class="panel title" id="mapTitle"></div><button class="act" id="mapBack"></button></div>
+    </div>
+
+    <div class="panel" id="saves" hidden>
+      <h2 id="savesTitle"></h2>
+      <div id="slotList"></div>
+      <div class="row">
+        <button class="act" id="sNow"></button><button class="act" id="sCopy"></button><button class="act" id="sOpen"></button>
+      </div>
+      <button class="act" id="sBack" style="align-self:flex-start">חזרה לטלפון</button>
+    </div>
+
+    <div class="panel" id="confirm" hidden><h2 id="cT"></h2><p id="cP"></p><div class="row"><button class="act gold" id="cYes"></button><button class="act" id="cNo">לא עכשיו</button></div></div>
+    <div class="panel" id="toast"></div>
+  </div>
+  <div id="tools"><button id="tW">מצב: אחרי עולם 2</button></div>
+  <div id="note">אב־טיפוס של הטלפון של מאי: הטלפון, מפת הנישנושים, נישנוש אקספרס ושמירות. כפתור הטלפון בפינה הימנית העליונה.</div>
+</div>
+
+<script>
+__ICONS__
+const PACK = __PACK__;
+{
+const K = 3, $ = id => document.getElementById(id);
+const WORLDS = [
+  {he:'גינת הבצל הירוק',   boss:'הבצל הירוק',   x:118, y:196},
+  {he:'ביצת החמוצים',      boss:'החמוץ',        x:196, y:132},
+  {he:'שדות החציל השרוף',  boss:'החציל',        x:298, y:186},
+  {he:'מפרץ הסושי',        boss:'הדג הנא',      x:376, y:108},
+  {he:'טירת הגוואקמולי',   boss:'האבוקדו',      x:300, y:58},
+];
+let beaten = 2;               // worlds beaten so far (demo)
+const IMG = {};
+function load(){ return Promise.all(Object.entries(PACK).map(([k,src])=>new Promise(r=>{const i=new Image(); i.onload=()=>{IMG[k]=i; r();}; i.src=src;}))); }
+const g = $('game').getContext('2d'), mg = $('mapCv').getContext('2d'); g.imageSmoothingEnabled = mg.imageSmoothingEnabled = false;
+
+/* ---------- scene behind (somewhere in the swamp) + the scooter ride ---------- */
+let ride = null, T = 0, last = performance.now();
+function frame(now){ const dt = Math.min(50, now-last); last = now; T += dt;
+  g.drawImage(IMG.bg_swamp, 0, 0);
+  if(ride){ ride.t += dt; const p = ride.t / 2200;
+    const x = -80 + p * 640, y = 176 + Math.round(Math.sin(ride.t/70));
+    g.drawImage(IMG['scooter_' + ((ride.t/90|0) % 2)], Math.round(x), y);
+    for(let i=0;i<4;i++){ g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(Math.round(x - 12 - i*14), y + 44 - i, 6, 2); }
+    if(p >= 1){ const cb = ride.done; ride = null; cb && cb(); } }
+  if(!$('mapScreen').hidden) drawMap();
+  requestAnimationFrame(frame); }
+function drawMap(){ mg.drawImage(IMG.map, 0, 0);
+  WORLDS.forEach((w,i)=>{ const st = pinState(i); const bob = st==='open' ? Math.round(Math.abs(Math.sin(T/260))*-3) : 0;
+    mg.drawImage(IMG[`pin_${st}_${i+1}`], w.x - 8, w.y - 22 + bob); }); }
+const pinState = i => i < beaten ? 'done' : i === beaten ? 'open' : 'locked';
+
+/* ---------- ui helpers ---------- */
+let tt; function toast(html, ic){ const t = $('toast'); t.innerHTML = (ic?icon(ic):'') + `<span>${html}</span>`; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(()=>t.classList.remove('on'), 2200); }
+function say(text, x, y){ document.querySelectorAll('.say').forEach(e=>e.remove()); const el = document.createElement('div'); el.className='say'; el.dir='auto'; el.textContent = text;
+  el.style.left = x*K+'px'; el.style.top = y*K+'px'; $('stage').appendChild(el); setTimeout(()=>el.remove(), 1800); }
+function confirmBox(title, text, yes, onYes){ $('cT').textContent = title; $('cP').innerHTML = text; $('cYes').textContent = yes; $('confirm').hidden = false;
+  $('cYes').onclick = () => { $('confirm').hidden = true; onYes(); }; $('cNo').onclick = () => $('confirm').hidden = true; $('cYes').focus(); }
+
+/* ---------- the phone ---------- */
+function openPhone(){ $('dim').classList.add('on'); $('phone').classList.add('on'); $('phone').setAttribute('aria-hidden','false'); }
+function closePhone(){ $('dim').classList.remove('on'); $('phone').classList.remove('on'); $('phone').setAttribute('aria-hidden','true'); }
+$('phoneBtn').innerHTML = icon('phone'); $('phoneBtn').onclick = openPhone; $('dim').onclick = closePhone; $('closePhone').onclick = closePhone;
+document.querySelectorAll('.app').forEach(a => a.onclick = () => APPS[a.dataset.app]());
+
+const APPS = {
+  map(){ closePhone(); $('mapScreen').hidden = false; },
+  express(){ confirmBox('נישנוש אקספרס', 'לחזור עכשיו למטבח של אמא?<br>החיים והרוגלך יתמלאו.', 'להזמין שליח', () => {
+    closePhone(); ride = {t:0, done:() => toast('מילאתי לך רוגלך, מאמי', 'rugelach')}; }); },
+  saves(){ $('phone').style.transition = 'none'; $('phone').classList.remove('on'); requestAnimationFrame(()=>$('phone').style.transition = ''); $('saves').hidden = false; renderSaves(); },
+};
+
+/* ---------- snack map ---------- */
+$('mapTitle').innerHTML = icon('map') + 'מפת הנישנושים';
+$('mapBack').innerHTML = icon('phone') + 'לטלפון';
+$('mapBack').onclick = () => { $('mapScreen').hidden = true; openPhone(); };
+function buildPins(){ $('pins').innerHTML = WORLDS.map((w,i)=>`<button data-i="${i}" style="left:${(w.x-10)*K}px;top:${(w.y-24)*K}px" aria-label="${w.he}"></button>`).join('');
+  document.querySelectorAll('#pins button').forEach(b => b.onclick = () => { const i = +b.dataset.i, w = WORLDS[i], st = pinState(i);
+    if(st === 'locked'){ say(`נעול: קודם מביסים את ${WORLDS[i-1].boss}`, w.x, w.y - 26); return; }
+    confirmBox(w.he, st === 'done' ? 'לחזור לעולם הזה? מאי תופיע אצל ליזי האחרונה שביקרה בה.' : 'העולם הבא! מאי תתחיל בכניסה.', 'לנסוע', () => {
+      $('mapScreen').hidden = true; toast(`נוסעות ל${w.he}…`, 'map'); }); }); }
+
+/* ---------- saves ---------- */
+$('savesTitle').innerHTML = icon('disk') + 'שמירות';
+$('sNow').innerHTML = icon('disk') + 'לשמור עכשיו'; $('sCopy').innerHTML = icon('copy') + 'במשבצת אחרת'; $('sOpen').innerHTML = icon('open') + 'לפתוח שמור';
+$('sBack').onclick = () => { $('saves').hidden = true; openPhone(); };
+$('dim').addEventListener('click', () => { $('saves').hidden = true; });
+const SLOTS = [{w:'ביצת החמוצים', lv:5, fr:2, t:'1:42', d:'24.11'}, {w:'גינת הבצל הירוק', lv:3, fr:1, t:'0:38', d:'23.11'}, null];
+let active = 0;
+function renderSaves(){ $('slotList').innerHTML = SLOTS.map((s,i)=>`<div class="slot ${i===active?'on':''}"><span class="n"><bdi>${i+1}</bdi></span>
+  <span class="m">${s ? `<b>${s.w}</b><br>רמה <bdi>${s.lv}</bdi> · חברות <bdi>${s.fr}/5</bdi> · <bdi>${s.t}</bdi> שעות · <bdi>${s.d}</bdi>` : 'משבצת ריקה'}</span>
+  <span class="tag">${i===active?'עכשיו':''}</span></div>`).join(''); }
+$('sNow').onclick = () => toast('נשמר במשבצת ' + (active+1), 'disk');
+$('sCopy').onclick = () => { SLOTS[2] = {...SLOTS[active], d:'24.11'}; renderSaves(); toast('עותק נשמר במשבצת 3', 'copy'); };
+$('sOpen').onclick = () => toast('לפני מעבר, המשחק הנוכחי נשמר. בוחרים משבצת.', 'open');
+
+$('tW').onclick = () => { beaten = (beaten + 1) % 6; $('tW').textContent = `מצב: אחרי עולם ${beaten}`; };
+addEventListener('keydown', e => { if(e.key === 'Escape'){ $('confirm').hidden = true; closePhone(); } });
+function fit(){ const s = Math.min((innerWidth-16)/1440, (innerHeight-80)/810); const st = $('stage');
+  st.style.transform = `scale(${s})`; st.style.margin = `${(810*s-810)/2}px ${(1440*s-1440)/2}px`; }
+addEventListener('resize', fit); fit(); buildPins();
+load().then(()=>{ document.querySelector('#phone img.body').src = PACK.phone; requestAnimationFrame(frame); });
+}
+</script>
+</body>
+</html>
