@@ -30,7 +30,7 @@ Promise.all([
     ...TITLE_IMAGES,
     'mai3_idle', 'mai3_glasses', 'mai3_cuddle',
     'lizzy_sit', 'lizzy_sleep', 'lizzy_purr',
-    ...KITCHEN_IMAGES(), ...WORLD1_IMAGES(), ...WORLD2_IMAGES(), ...WORLD3_IMAGES(), ...BATTLE_IMAGES(),
+    ...KITCHEN_IMAGES(), ...CLOSET_IMAGES(), ...WORLD1_IMAGES(), ...WORLD2_IMAGES(), ...WORLD3_IMAGES(), ...BATTLE_IMAGES(),
   ]),
 ]).then(() => {
   document.getElementById('loading').remove();

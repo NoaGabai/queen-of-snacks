@@ -56,11 +56,12 @@ async function exitTo(box, to) {
   return until(() => S().cur === to && !S().fadeTo && S().fade === 0, 9000);
 }
 
+// fps: עם pump – כמה פריימים בשנייה המשחק "חושב" שיש (20 = טלפון איטי).
 // pump: כשהדפדפן מוסתר (חלון ברקע) הוא מאט את לולאת המשחק. pump=true מריץ את הלולאה בטיימר בזמן הבדיקות.
 // ההתקדמות נשמרת ב-window.__testLog, כדי שאפשר יהיה לעקוב בזמן שהבדיקות רצות.
-export async function run({ pump = false } = {}) {
+export async function run({ pump = false, fps = 60 } = {}) {
   const res = [], errs = []; window.__testLog = res;
-  const pumpId = pump ? setInterval(() => { Game.update(1 / 60); Game.draw(); Input.endFrame(); }, 16) : null;
+  const pumpId = pump ? setInterval(() => { Game.update(1 / fps); Game.draw(); Input.endFrame(); }, 16) : null;
   const onErr = e => errs.push(String(e.message || e.reason || e));
   window.addEventListener('error', onErr); window.addEventListener('unhandledrejection', onErr);
   const T = async (name, fn) => {

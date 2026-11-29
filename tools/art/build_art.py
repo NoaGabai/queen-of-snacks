@@ -3,7 +3,7 @@
 מייצר את כל התמונות של המטבח ועולמות 1–3 מתוך מחוללי העיצוב, ואת js/art-data.js.
 
 הרצה (מתיקיית המשחק):  python3 tools/art/build_art.py
-  • המחוללים רצים מתוך assets/, ולכן התוצאות נכתבות ל-assets/kitchen/, assets/world1/, assets/world2/ ו-assets/world3/
+  • המחוללים רצים מתוך assets/, ולכן התוצאות נכתבות ל-assets/kitchen/, assets/world1/, assets/world2/ ו-assets/world3/ (והארון: assets/closet/)
   • מסכות ההליכה של עולמות 2–3 (walk.png) נארזות לתוך art-data.js (בלי getImageData, כדי שיעבוד מ-file://)
   • שני חלקים קטנים שהיו רק בתוך אב-הטיפוס (שקית הפאוץ' וצל העננים) נוצרים כאן
   • כל קובצי layout.json מאוחדים ל-js/art-data.js (כי דפדפן לא טוען JSON מקובץ מקומי)
@@ -18,7 +18,7 @@ env = dict(os.environ, PYTHONPATH=ART + os.pathsep + os.environ.get('PYTHONPATH'
 
 for script in ('kitchen.py', 'mai_walk.py', 'friends_map.py', 'world1.py', 'world1_screens.py',
                'chars.py', 'veggies.py', 'boss_onion.py', 'world2.py', 'world2_screens.py', 'boss_pickle.py',
-               'world3.py', 'world3_screens.py', 'veggies_w3.py', 'boss_eggplant.py'):
+               'world3.py', 'world3_screens.py', 'veggies_w3.py', 'boss_eggplant.py', 'closet.py'):
     r = subprocess.run([sys.executable, os.path.join(ART, script)], cwd=ASSETS, env=env, capture_output=True, text=True)
     sys.stdout.write(r.stdout); sys.stderr.write(r.stderr)
     if r.returncode: sys.exit(f'נכשל: {script}')
@@ -53,6 +53,10 @@ for f in ['ground.png', 'walk.png', 'layout.json'] + [os.path.basename(p) for p 
 bag('F29CC0', 'C86E96', 'heart').save('world3/bag_bracelet.png')      # pink + heart = accessory (as in w3pack.py)
 for junk in ['w3_preview_x3.png', 'w3_walk_check.png', 'w3_veggies_x4.png', 'eggplant_zoom.png', 'w3_bg_field_x3.png', 'w3_bg_stage_x3.png',
              'world3/preview.png'] + glob.glob('world3/s*/preview.png') + glob.glob('w3_s*_x3.png') + glob.glob('w3_s*_walk.png'):
+    if os.path.exists(junk): os.remove(junk)
+
+# ---- the closet: only bg_closet.png + Mai with every 0/1/2 accessories are used; the previews go away
+for junk in ['closet_bg_preview.png', 'closet_mai_preview.png', 'closet_icons_preview.png']:
     if os.path.exists(junk): os.remove(junk)
 
 # מסכת הליכה ← מחרוזת base64 של ביטים (480×270, שורה אחרי שורה; 1 = מותר לעמוד)

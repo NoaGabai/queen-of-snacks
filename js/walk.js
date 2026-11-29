@@ -128,13 +128,15 @@ class Walker {
       const ex = D.x - m.x, ey = D.y - m.y, d = Math.hypot(ex, ey);
       if (d > 3) { dx = ex / d; dy = ey / d; }
     }
+    let left = Infinity;                // כמה נשאר עד הנקודה הבאה במסלול (כדי לא לעבור אותה)
     if (!dx && !dy && m.path) {
       const [tx, ty] = m.path, ex = tx - m.x, ey = ty - m.y, d = Math.hypot(ex, ey);
       if (d < 1.2) { if (m.route && m.route.length) { m.path = m.route.shift(); } else { m.path = null; const cb = m.onArrive; m.onArrive = null; if (cb) cb(); } }
-      else { dx = ex / d; dy = ey / d; }
+      else { dx = ex / d; dy = ey / d; left = d; }
     }
     if (dx || dy) {
-      const sp = (this.o.speed || 66) * dt, n = Math.hypot(dx, dy);
+      // הצעד לא ארוך מהמרחק שנשאר: בקצב פריימים נמוך (טלפון איטי) מאי הייתה עוברת את היעד וחוזרת, ולא מגיעה אף פעם
+      const sp = Math.min((this.o.speed || 66) * dt, left), n = Math.hypot(dx, dy);
       const moved = this.step(dx / n * sp, dy / n * sp);
       if (Math.abs(dx) > Math.abs(dy)) m.dir = dx < 0 ? 'left' : 'right'; else m.dir = dy < 0 ? 'up' : 'down';
       if (!moved && m.path) { m.path = null; m.route = null; const cb = m.onArrive; m.onArrive = null; if (cb) cb(); }

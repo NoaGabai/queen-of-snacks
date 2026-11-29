@@ -304,3 +304,43 @@ body.compact .battle .specialWrap { left: auto; right: 12px; bottom: 198px; widt
 .battle .say.tut { z-index: 3; border-color: var(--gold); background: #FFF6DE; box-shadow: 0 0 0 3px rgba(226, 193, 120, .35), var(--shadow); }
 .battle .say.tut:after { border-top-color: var(--gold); }
 .battle .say.tut.up:after { bottom: auto; top: -12px; border-top-color: transparent; border-bottom-color: var(--gold); }
+
+/* ---------- הארון של מאי (closet_screen.html): הלוח מימין, מאי והארון בקנבס משמאל ---------- */
+.closet { right: 24px; top: 24px; bottom: 24px; width: 516px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.closet .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.closet .head h2 { margin: 0; font-size: var(--t-name); font-weight: 700; }
+.closet .act.close { width: auto; min-height: 0; padding: 6px 16px; }
+.closet .act.close .t { font-size: var(--t-value); }
+.closet .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.closet .act.tab { min-height: 0; padding: 8px 12px; background: var(--surface-lo); }
+.closet .act.tab .t { font-size: var(--t-value); color: var(--muted); }
+.closet .act.tab.on { border-color: var(--gold); background: var(--surface-hi); }
+.closet .act.tab.on .t { color: var(--cream); }
+.closet .act.tab .n { color: var(--gold); }
+.closet .lbl { font-size: var(--t-tag); color: var(--muted); margin-bottom: 6px; }
+.closet .slots { display: flex; gap: 10px; width: auto; }   /* width: לא לרשת את רוחב בוחר המשבצות (.slots) */
+.closet .slot { flex: 1; height: 54px; border: var(--b) dashed var(--line); border-radius: var(--r-in); background: var(--surface-lo); display: grid; place-items: center; position: relative; }
+.closet .act.slot { min-height: 0; padding: 0; grid-template-columns: 1fr; place-items: center; border-style: solid; border-color: var(--gold); background: var(--surface); }
+.closet .slot .x { position: absolute; top: 2px; left: 5px; font-size: 13px; color: var(--dim); }
+.closet .act.slot:hover .x { color: var(--cream); }
+/* רשת של 2 טורים; נגללת במגע */
+.closet .grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: max-content; gap: 8px; overflow-y: auto; flex: 1; min-height: 0; align-content: start; padding: 2px; touch-action: pan-y; }
+.closet .grid .act { grid-template-columns: 44px 1fr auto; column-gap: 10px; padding: 5px 10px; min-height: 58px; }
+.closet .grid .act .t { font-size: 18px; line-height: 1.12; white-space: normal; }
+.closet .grid .act .d { font-size: var(--t-tag); }
+.closet .grid .act .side { justify-content: center; }
+.closet .chk { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 14px; color: var(--panel); }
+.closet .act.on { border-color: var(--gold); }
+.closet .act.on .chk { background: var(--gold); border-color: var(--gold); }
+.closet .act.locked { background: #1A2038; border-color: var(--line-off); box-shadow: none; }
+.closet .act.locked .tile, .closet .act.locked .t { opacity: .42; }
+.closet .act.locked .tile img { filter: brightness(0) invert(.35); }
+.closet .act.locked .d { color: var(--dim); }
+.closet .info { min-height: 74px; background: var(--surface-lo); border: var(--b) solid var(--line); border-radius: var(--r-in); padding: 10px 14px; font-size: var(--t-desc); line-height: 1.45; }
+.closet .info b { font-size: var(--t-value); }
+.closet .info .eff { color: var(--gold); }
+.closet .info .cost img { display: inline-block; vertical-align: middle; }
+/* טלפון: הלוח צר יותר בגובה – פחות ריווח */
+body.compact .closet { top: 12px; bottom: 12px; right: 12px; width: 560px; padding: 10px 14px; gap: 8px; }
+body.compact .closet .grid .act .t { font-size: 20px; }
+body.compact .closet .info { min-height: 0; padding: 6px 12px; }

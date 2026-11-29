@@ -44,7 +44,8 @@ const KitchenScene = {
     Stats.refill(st);
     st.place = { scene: 'kitchen', x: Math.round(this.w.mai.x), y: Math.round(this.w.mai.y) };
     Save.saveNow();
-    setTimeout(() => this.greet(), 450);
+    // חוזרים מהארון: בלי ברכה חוזרת של אמא
+    if (KitchenScene.quiet) KitchenScene.quiet = false; else setTimeout(() => this.greet(), 450);
   },
   exit() { this.L.unmount(); canvas.style.cursor = 'default'; },
 
@@ -158,17 +159,8 @@ const KitchenScene = {
       { list: true, foot: act({ k: 'close', title: 'סגירה' }), onFoot: { close: () => Game.pop() } });
   },
 
-  // --- הארון של מאי (זמני, עד שיעוצב): מה יש לה
-  wardrobe() {
-    const st = Save.state;
-    const moves = st.movesUnlocked.map(m => `<span class="tag${st.moves.includes(m) ? ' adv' : ''}">${MOVE_NAMES[m] || m}</span>`).join('');
-    const acc = st.accessoriesOwned.length ? st.accessoriesOwned.map(a => `<span class="tag">${ACCESSORY_NAMES[a] || a}</span>`).join('') : '<span class="dimtxt">עוד אין. הם מוחבאים בשקיות.</span>';
-    Dialog(`<h2>הארון של מאי</h2>
-      <p>מהלכים (<bdi dir="ltr">${st.moves.length}/4</bdi> בתיק):</p><div class="tags">${moves}</div>
-      <p>אביזרים:</p><div class="tags">${acc}</div>
-      <p class="dimtxt">בחירת 4 מהלכים ו-2 אביזרים תגיע כשהמסך הזה יעוצב.</p>`,
-      [{ k: 'close', title: 'סגירה' }], { width: 700 });
-  },
+  // --- הארון של מאי: מסך משלו (js/scenes/closet.js)
+  wardrobe() { this.w.stop(); Game.go(ClosetScene); },
 
   // --- קיר התמונות: חלון עם התמונה המלאה
   openPhoto(i) {
