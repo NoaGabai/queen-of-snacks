@@ -37,3 +37,9 @@ Promise.all([
   Game.go(TitleScene);
   startLoop();
 });
+
+// אפליקציה במסך הבית (PWA, טיקט #1): ה-Service Worker שומר את המשחק בטלפון כדי שיעבוד בלי אינטרנט,
+// ומוריד עדכון בפעם הבאה שפותחים. רק ב-https (GitHub Pages). מקומית – רק עם ?sw (לבדיקות), כדי שלא יפריע בפיתוח.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw\b/.test(location.search))) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service Worker:', e)));
+}

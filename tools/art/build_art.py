@@ -3,7 +3,7 @@
 מייצר את כל התמונות של המטבח ועולמות 1–3 מתוך מחוללי העיצוב, ואת js/art-data.js.
 
 הרצה (מתיקיית המשחק):  python3 tools/art/build_art.py
-  • המחוללים רצים מתוך assets/, ולכן התוצאות נכתבות ל-assets/kitchen/, assets/world1/, assets/world2/ ו-assets/world3/ (והארון: assets/closet/)
+  • המחוללים רצים מתוך assets/, ולכן התוצאות נכתבות ל-assets/kitchen/, assets/world1/, assets/world2/ ו-assets/world3/ (והארון: assets/closet/, אייקון האפליקציה: assets/app_icon/)
   • מסכות ההליכה של עולמות 2–3 (walk.png) נארזות לתוך art-data.js (בלי getImageData, כדי שיעבוד מ-file://)
   • שני חלקים קטנים שהיו רק בתוך אב-הטיפוס (שקית הפאוץ' וצל העננים) נוצרים כאן
   • כל קובצי layout.json מאוחדים ל-js/art-data.js (כי דפדפן לא טוען JSON מקובץ מקומי)
@@ -18,7 +18,7 @@ env = dict(os.environ, PYTHONPATH=ART + os.pathsep + os.environ.get('PYTHONPATH'
 
 for script in ('kitchen.py', 'mai_walk.py', 'friends_map.py', 'world1.py', 'world1_screens.py',
                'chars.py', 'veggies.py', 'boss_onion.py', 'world2.py', 'world2_screens.py', 'boss_pickle.py',
-               'world3.py', 'world3_screens.py', 'veggies_w3.py', 'boss_eggplant.py', 'closet.py'):
+               'world3.py', 'world3_screens.py', 'veggies_w3.py', 'boss_eggplant.py', 'closet.py', 'app_icon.py'):
     r = subprocess.run([sys.executable, os.path.join(ART, script)], cwd=ASSETS, env=env, capture_output=True, text=True)
     sys.stdout.write(r.stdout); sys.stderr.write(r.stderr)
     if r.returncode: sys.exit(f'נכשל: {script}')
@@ -56,7 +56,7 @@ for junk in ['w3_preview_x3.png', 'w3_walk_check.png', 'w3_veggies_x4.png', 'egg
     if os.path.exists(junk): os.remove(junk)
 
 # ---- the closet: only bg_closet.png + Mai with every 0/1/2 accessories are used; the previews go away
-for junk in ['closet_bg_preview.png', 'closet_mai_preview.png', 'closet_icons_preview.png']:
+for junk in ['closet_bg_preview.png', 'closet_mai_preview.png', 'closet_icons_preview.png', 'app_icon_preview.png']:
     if os.path.exists(junk): os.remove(junk)
 
 # מסכת הליכה ← מחרוזת base64 של ביטים (480×270, שורה אחרי שורה; 1 = מותר לעמוד)

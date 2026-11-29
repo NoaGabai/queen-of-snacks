@@ -6,6 +6,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0B0F1A">
+<!-- אפליקציה במסך הבית (PWA): שם מתחת לאייקון, האייקון, ושורת המצב של ה-iPhone מעל המשחק -->
+<meta name="apple-mobile-web-app-title" content="נישנושים">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="assets/app_icon/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="assets/app_icon/icon-192.png">
+<!-- המניפסט נטען רק מהאינטרנט: מ-file:// הדפדפן חוסם אותו ומדפיס שגיאה -->
+<script>if (location.protocol !== 'file:') document.head.insertAdjacentHTML('beforeend', '<link rel="manifest" href="manifest.webmanifest">');</script>
 <title>מלכת הנישנושים</title>
 <!-- הגופן ארוז בתוך המשחק (Heebo 400/700). heebo.css נוצר מ-tools/build_fonts.py -->
 <link rel="stylesheet" href="assets/fonts/heebo.css">

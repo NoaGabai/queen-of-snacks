@@ -51,6 +51,7 @@ const KitchenScene = {
 
   greet() {
     const st = Save.state;
+    if (Game.scene !== this || !st) return;      // יצאנו מהמטבח לפני הברכה
     if (!st.flags.kitchenIntro) {
       st.flags.kitchenIntro = true; Save.saveNow();
       this.sayIrit('מילאתי לך 3 רוגלך, מאמי', 2200);
