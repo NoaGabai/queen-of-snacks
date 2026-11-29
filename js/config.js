@@ -113,6 +113,18 @@ const CFG = {
                 wait: 'מחכה בתוך הצנצנת', p2name: 'חומץ', p2say: 'hot pickle!', p2msg: 'מוריד את המשקפיים… ומתחמם!', p2col: '#D6EC98',
                 pattern:  [{ t: 'atk', v: 5 }, { t: 'def' }, { t: 'atk', v: 5 }, { t: 'charge' }, { t: 'atk', v: 10 }],
                 pattern2: [{ t: 'burn', v: 4, burn: 2 }, { t: 'atk', v: 6 }, { t: 'charge' }, { t: 'atk', v: 12 }] },
+    // עולם 3 – שדות החציל השרוף
+    zucchini: { he: 'קישוא', g: 'm', hp: 30, weak: 'salty', xp: 14, cigs: 5, spr: 'world3/veg_zucchini', bg: 'world3/bg_field',
+                pattern: [{ t: 'atk', v: 6 }, { t: 'def' }, { t: 'atk', v: 6 }] },
+    pepper:   { he: 'פלפל', g: 'm', hp: 26, weak: 'sweet', xp: 14, cigs: 5, spr: 'world3/veg_pepper', bg: 'world3/bg_field',
+                pattern: [{ t: 'burn', v: 3, burn: 2 }, { t: 'atk', v: 5 }, { t: 'charge' }, { t: 'atk', v: 10 }] },
+    // healMsg = מה כתוב כשהבוס מרפא את עצמו (🍃)
+    eggplant: { he: 'החציל', g: 'm', boss: true, hp: 140, weak: 'sweet', xp: 50, cigs: 25, legendary: 2, world: 3,
+                spr: 'world3/boss_eggplant_1', spr2: 'world3/boss_eggplant_2', bg: 'world3/bg_stage',
+                wait: 'מחכה על הבמה הלוהטת', p2name: 'דרמה', p2say: 'דרמה!', p2msg: 'נופל עליו זרקור… והוא פורץ בבכי!', p2col: '#9AD8F6',
+                healMsg: 'מנגב דמעות ומתאושש.',
+                pattern:  [{ t: 'atk', v: 6 }, { t: 'atk', v: 6 }, { t: 'charge' }, { t: 'atk', v: 12 }],
+                pattern2: [{ t: 'def' }, { t: 'atk', v: 8 }, { t: 'heal', v: 10 }, { t: 'charge' }, { t: 'atk', v: 14 }] },
   },
 
   // ------------------------------------------------------------- קישוט המטבח (מחיר בסיגריות + הבונוס)

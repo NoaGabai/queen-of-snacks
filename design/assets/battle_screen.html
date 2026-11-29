@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מלכת הנישנושים – מסך קרב</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* ---------- tokens ---------- */
+  :root{
+    --font:'Heebo',system-ui,sans-serif;
+    --panel:#141B2E; --surface:#1E2742; --surface-hi:#26315A; --surface-lo:#171E36;
+    --line:#39456A; --line-off:#2A3350;
+    --gold:#E2C178; --cream:#F2E8D5; --muted:#B9B2A3; --dim:#8C8778;
+    --red:#F0413C; --hp:#6CC86A; --hp-mid:#E9C04A; --snack:#E8B730;
+    --salty:#F7C531; --sweet:#B07A44; --spicy:#E2231A; --plain:#C9CBCE;
+    --b:3px; --r:6px; --r-in:4px; --shadow:0 3px 0 rgba(5,8,16,.45);
+    --pad:16px;
+    /* type scale (px on the 1440×810 stage) */
+    --t-name:25px; --t-action:22px; --t-msg:21px; --t-value:19px; --t-desc:17px; --t-tag:15px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0B0F1A;color:var(--cream);font-family:var(--font);overflow:hidden}
+  #wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+  #stage{position:relative;width:1440px;height:810px;flex:none;transform-origin:center center;overflow:hidden}
+  #game{position:absolute;inset:0;width:1440px;height:810px;image-rendering:pixelated}
+  .ic{image-rendering:pixelated;display:block;flex:none}
+  .ic-m{width:36px;height:36px}
+  .ic-s{width:24px;height:24px}
+  bdi{unicode-bidi:isolate}
+  [hidden]{display:none!important}
+
+  /* ---------- panel ---------- */
+  .panel{position:absolute;background:var(--panel);border:var(--b) solid var(--gold);border-radius:var(--r);box-shadow:var(--shadow)}
+  .ui{position:absolute}
+
+  /* ---------- stat panels ---------- */
+  .stat{padding:14px 18px 16px;display:flex;flex-direction:column;gap:10px}
+  .stat .head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .name{font-size:var(--t-name);font-weight:700;line-height:1.1}
+  .sub{font-size:var(--t-tag);color:var(--muted);font-weight:400}
+  .meter{display:grid;grid-template-columns:118px 1fr 64px;align-items:center;column-gap:12px}
+  .meter .lbl{font-size:var(--t-tag);color:var(--muted)}
+  .meter .val{display:block;font-size:var(--t-value);font-weight:700;text-align:left;line-height:1.25}
+  .bar{height:12px;background:#0A0E19;border:var(--b) solid #0A0E19;border-radius:3px;overflow:hidden;position:relative}
+  .bar>i{position:absolute;top:0;bottom:0;right:0;width:100%;background:var(--hp);transition:width .4s steps(10)}
+  .bar.mid>i{background:var(--hp-mid)} .bar.low>i{background:var(--red)}
+  .bar.snack>i{background:var(--snack)}
+  .pips{display:flex;gap:6px}
+  .tag{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-tag);font-weight:700;line-height:1;padding:5px 8px;border-radius:var(--r-in);background:#2B2F45;color:var(--cream);white-space:nowrap}
+  .tag.adv{background:#3A3420;color:#F6D776}
+  #mhud.low{border-color:var(--red)}
+  #mhud.low.blink{border-color:var(--gold)}
+
+  /* ---------- intent ---------- */
+  #intent{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 10px;background:var(--cream);color:#2A1A10;border:var(--b) solid #3A2618;border-radius:var(--r);font-size:var(--t-value);font-weight:700;box-shadow:var(--shadow)}
+  #intent.danger{background:#FFE2DC;border-color:var(--red);color:#8A1410}
+  #intent:after{content:'';position:absolute;bottom:-12px;right:22px;border:6px solid transparent;border-top-color:#3A2618}
+  #intent.danger:after{border-top-color:var(--red)}
+
+  /* ---------- menu ---------- */
+  #menu{left:12px;right:12px;top:598px;bottom:12px;padding:var(--pad);display:flex;gap:16px}
+  #moves{display:grid;grid-template-columns:repeat(2,402px);grid-template-rows:repeat(2,1fr);gap:12px;flex:none}
+  #items{display:grid;grid-template-rows:repeat(2,1fr);gap:12px;width:208px;flex:none}
+  #msg{flex:1;min-width:0;background:var(--surface-lo);border:var(--b) solid var(--line);border-radius:var(--r-in);padding:16px 20px;font-size:var(--t-msg);font-weight:400;line-height:1.45;color:var(--cream);display:flex;align-items:center}
+
+  /* ---------- the one button component ---------- */
+  .act{position:relative;display:grid;grid-template-columns:44px 1fr auto;align-items:center;column-gap:12px;
+       padding:10px 16px;min-width:0;background:var(--surface);border:var(--b) solid var(--line);border-radius:var(--r-in);
+       box-shadow:0 3px 0 #0A0E19;color:var(--cream);font-family:var(--font);text-align:right;cursor:pointer}
+  .act .tile{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--r-in);background:#151C33;border:2px solid var(--line)}
+  .act .txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .act .t{font-size:var(--t-action);font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .act .d{font-size:var(--t-desc);font-weight:400;line-height:1.2;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .act .side{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:6px;align-self:stretch;padding:2px 0}
+  .act .cost{display:flex;gap:3px;min-height:24px;align-items:center}
+  .act .free{font-size:var(--t-tag);color:var(--dim)}
+  /* flavour lives on the icon tile, so the frame is free for selection */
+  .act[data-flav=salty] .tile{border-color:var(--salty);background:#2E2A18}
+  .act[data-flav=sweet] .tile{border-color:var(--sweet);background:#2A2018}
+  .act[data-flav=spicy] .tile{border-color:var(--spicy);background:#2E1818}
+  .act[data-flav=plain] .tile{border-color:var(--plain);background:#22283A}
+  /* states: normal · focus/selected · pressed · disabled */
+  .act:hover:not(:disabled), .act:focus-visible, .act.sel{border-color:var(--gold);background:var(--surface-hi);outline:none}
+  .act:active:not(:disabled){transform:translateY(3px);box-shadow:none;background:var(--surface-lo)}
+  .act:disabled{cursor:default;border-color:var(--line-off);background:#1A2038;box-shadow:none}
+  .act:disabled > *{opacity:.42}
+  .act.gold{border-color:var(--gold)}
+
+  #rogaPop{display:none;left:0;bottom:208px;width:280px;padding:12px;flex-direction:column;gap:10px}
+  #rogaPop .act{height:68px}
+  #special{display:none;position:absolute;left:24px;bottom:216px;width:340px;height:76px}
+  #special .tile{border-color:var(--gold);background:#2E2A18}
+
+  /* ---------- speech bubble ---------- */
+  .say{position:absolute;padding:8px 14px;font-size:20px;font-weight:700;line-height:1.2;background:var(--cream);color:#2A1A10;border:var(--b) solid #3A2618;border-radius:var(--r);white-space:nowrap;transform:translate(-50%,-100%);pointer-events:none;box-shadow:var(--shadow)}
+  .say:after{content:'';position:absolute;bottom:-12px;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#3A2618}
+
+  /* ---------- result ---------- */
+  #result{display:none;left:50%;top:200px;width:460px;margin-left:-230px;padding:24px 28px;flex-direction:column;align-items:stretch;gap:14px;text-align:center}
+  #result h2{margin:0;font-size:26px;font-weight:700;color:var(--gold)}
+  #result p{margin:0;font-size:var(--t-msg);font-weight:400;color:var(--cream)}
+  #rewards{display:flex;justify-content:center;gap:24px;font-size:var(--t-value);font-weight:700}
+  #rewards span{display:flex;align-items:center;gap:8px}
+  #again{grid-template-columns:1fr;height:56px;text-align:center}
+  #again .t{text-align:center}
+
+  /* ---------- demo toolbar (outside the game) ---------- */
+  #tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:94vw}
+  #tools button{font-family:var(--font);font-size:14px;font-weight:400;padding:6px 12px;border-radius:6px;border:1px solid #3a4570;background:#1E2742;color:var(--cream);cursor:pointer}
+  #tools button:hover{background:#2A3560}
+  #tools button.on{border-color:var(--gold)}
+  #rewards .legend{color:var(--gold)}
+  #note{font-size:13px;color:var(--dim);text-align:center;max-width:92vw}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="game" width="480" height="270"></canvas>
+
+    <div class="panel stat" id="ehud" style="left:24px;top:24px;width:480px">
+      <div class="head"><span class="name" id="ename"></span><span class="tag" id="eweak"></span></div>
+      <div class="meter"><span class="lbl">חיים</span><div class="bar" id="ebar"><i></i></div><bdi class="val" dir="ltr" id="ehp"></bdi></div>
+    </div>
+    <div class="ui" id="intent"></div>
+
+    <div class="panel stat" id="mhud" style="right:24px;top:388px;width:500px">
+      <div class="head"><span class="name">מאי</span><span class="sub">רמה <bdi id="mlv">1</bdi></span></div>
+      <div class="meter"><span class="lbl">חיים</span><div class="bar" id="mbar"><i></i></div><bdi class="val" dir="ltr" id="mhp"></bdi></div>
+      <div class="meter"><span class="lbl">קראנץ'</span><div class="pips" id="pips"></div><bdi class="val" dir="ltr" id="mcr"></bdi></div>
+      <div class="meter"><span class="lbl">מד נישנושים</span><div class="bar snack" id="sbar"><i></i></div><bdi class="val" dir="ltr" id="msn"></bdi></div>
+    </div>
+
+    <div class="panel" id="menu">
+      <div id="moves"></div>
+      <div id="items"></div>
+      <div id="msg"></div>
+    </div>
+    <div class="panel ui" id="rogaPop"></div>
+    <button class="act gold ui" id="special"></button>
+
+    <div class="panel" id="result"><h2 id="rtitle"></h2><p id="rtext"></p><div id="rewards"></div><button class="act" id="again"><span class="txt"><span class="t">עוד סיבוב</span></span></button></div>
+  </div>
+
+  <div id="tools">
+    <button data-en="tomato" class="on">עגבניית שרי</button>
+    <button data-en="carrot">גזר</button>
+    <button data-en="onion">בוס: הבצל הירוק</button>
+    <button data-en="cucumber">מלפפון</button>
+    <button data-en="olive">זית סורי</button>
+    <button data-en="pickle">בוס: החמוץ</button>
+    <button data-en="zucchini">קישוא</button>
+    <button data-en="pepper">פלפל</button>
+    <button data-en="eggplant">בוס: החציל</button>
+    <button id="tHalf">בוס: לחצי חיים</button>
+    <button id="tSnack">למלא את מד הנישנושים</button>
+    <button id="tLow">חיים נמוכים</button>
+    <button id="tReset">מההתחלה</button>
+  </div>
+  <div id="note">אב־טיפוס של מסך קרב גנרי. האויב מוגדר בנתונים: ספרייט, חיים, חולשה ודפוס. הכפתורים בשורה הזו הם להדגמה בלבד.</div>
+</div>
+<script src="w2sprites.js"></script>
+<script src="w3sprites.js"></script>
+
+<script>
+__ICONS__
+
+const SPR = Object.assign({}, window.W2SPR || {}, window.W3SPR || {}, __SPRITES__);
+const K = 3;                      // game px → stage px
+
+/* ---------- data ---------- */
+const FLAV = {salty:{he:'מלוח',ic:'salt'}, sweet:{he:'מתוק',ic:'choc'}, spicy:{he:'חריף'}, plain:{he:'בלי טעם'}};
+const MOVES0 = [
+  {id:'pretzel', he:'בייגלה',              flav:'salty', cost:0, pow:4, ic:'pretzel'},
+  {id:'cuddle',  he:'התכרבלות', flav:'plain', cost:1, guard:true, ic:'hoodie',  d:'בסווטשירט · המכה הבאה חצי נזק'},
+  {id:'seeds',   he:'מטר גרעינים',         flav:'salty', cost:2, pow:9, ic:'seeds'},
+  {id:'glasses', he:'משקפיים על העיניים',  flav:'plain', cost:1, boost:true, ic:'glasses', d:'המהלך הבא חזק פי <bdi>1.5</bdi>'},
+];
+/* world 3 kit: sweet moves are what the eggplant and the pepper are weak to (Mai is level 6-7 here) */
+const W3MOVES = [
+  {id:'chocbite',  he:'ביס שוקולד',   flav:'sweet', cost:0, pow:3, heal:2, ic:'chocbite',  d:''},
+  {id:'cuddle',    he:'התכרבלות',     flav:'plain', cost:1, guard:true, ic:'hoodie',  d:'בסווטשירט · המכה הבאה חצי נזק'},
+  {id:'chocsyrup', he:'סירופ שוקולד', flav:'sweet', cost:2, pow:6, heal:4, ic:'chocsyrup', d:''},
+  {id:'glasses',   he:'משקפיים על העיניים', flav:'plain', cost:1, boost:true, ic:'glasses', d:'המהלך הבא חזק פי <bdi>1.5</bdi>'},
+];
+let MOVES = MOVES0;
+if(!ICONS.chocbite) ICONS.chocbite = ['............','.oooooo.....','.oCcKKoo....','.ocKKKKKo...','.oKKKKKKKo..','.oooooooooo.','.oCcKKoCcKo.','.ocKKKocKKo.','.oKKKKoKKKo.','.oooooooooo.','............','............'];
+if(!ICONS.chocsyrup) ICONS.chocsyrup = ['....oo......','...oKKo.....','...oKKo.....','..oKKKKo....','.oKCKKKKo...','.oKCKKKKo...','.oKKKKKKo...','.oKKKKKKo...','..ooooooo...','.......oKo..','........oKo.','.........o..'];
+ICONS.kinder = [
+  '..oooo......',
+  '..oCKo.oooo.',
+  '..oKKo.oCKo.',
+  '..oWeo.oKKo.',
+  '..oWeo.oWeo.',
+  '..oKKo.oWeo.',
+  '..oKKo.oKKo.',
+  '..oWeo.oKKo.',
+  '..oWeo.oWeo.',
+  '..oKKo.oWeo.',
+  '..oooo.oKKo.',
+  '.......oooo.'];
+const ENEMIES = {
+  tomato:{he:'עגבניית שרי', hp:14, weak:'salty', spr:'tomato', bg:'bg_garden', level:1, pattern:[{t:'atk',v:3},{t:'atk',v:3},{t:'charge'},{t:'atk',v:6}]},
+  carrot:{he:'גזר',         hp:18, weak:'salty', spr:'carrot', bg:'bg_garden', level:1, pattern:[{t:'def'},{t:'atk',v:4},{t:'atk',v:4}]},
+  onion:{he:'הבצל הירוק הגדול', hp:80, weak:'salty', mult:2, boss:true, spr:'boss_onion_1', spr2:'boss_onion_2', bg:'bg_plaza', level:3,
+         pattern:[{t:'atk',v:4},{t:'atk',v:4},{t:'charge'},{t:'atk',v:8}], pattern2:[{t:'atk',v:5},{t:'atk',v:5},{t:'charge'},{t:'atk',v:10}]},
+  cucumber:{he:'מלפפון',  hp:22, weak:'sweet', spr:'cucumber', bg:'bg_swamp', level:4, xp:12, cig:4, pattern:[{t:'atk',v:5},{t:'atk',v:5},{t:'def'}]},
+  olive:{he:'זית סורי',   hp:18, weak:'salty', spr:'olive',    bg:'bg_swamp', level:4, xp:12, cig:4, pattern:[{t:'atk',v:4},{t:'charge'},{t:'atk',v:9}]},
+  pickle:{he:'החמוץ', hp:100, weak:'salty', mult:2, boss:true, spr:'boss_pickle_1', spr2:'boss_pickle_2', bg:'bg_jar', level:5, xp:40, cig:20,
+         legend:{he:"תפוצ'יפס", ic:'chips'}, freed:'ביצת החמוצים שוחררה. הנישנוש האגדי השני שלך:', wait:'מחכה בתוך הצנצנת',
+         p2say:'hot pickle!', p2name:'חומץ', p2msg:'החמוץ מוריד את המשקפיים… ומתחמם!', p2col:'#D6EC98',
+         pattern:[{t:'atk',v:5},{t:'def'},{t:'atk',v:5},{t:'charge'},{t:'atk',v:10}], pattern2:[{t:'burn',v:4},{t:'atk',v:6},{t:'charge'},{t:'atk',v:12}]},
+  zucchini:{he:'קישוא', hp:30, weak:'salty', spr:'zucchini', bg:'bg_field', level:6, xp:14, cig:5, pattern:[{t:'atk',v:6},{t:'def'},{t:'atk',v:6}]},
+  pepper:{he:'פלפל', hp:26, weak:'sweet', spr:'pepper', bg:'bg_field', level:6, xp:14, cig:5, moves:W3MOVES, pattern:[{t:'burn',v:3},{t:'atk',v:5},{t:'charge'},{t:'atk',v:10}]},
+  eggplant:{he:'החציל', hp:140, weak:'sweet', mult:2, boss:true, spr:'boss_eggplant_1', spr2:'boss_eggplant_2', bg:'bg_stage', level:7, xp:50, cig:25, moves:W3MOVES,
+         legend:{he:'אצבעות קינדר', ic:'kinder'}, freed:'שדות החציל שוחררו. הנישנוש האגדי השלישי שלך:', wait:'מחכה על הבמה הלוהטת',
+         p2say:'דרמה!', p2name:'דרמה', p2msg:'זרקור נופל על החציל… והוא פורץ בבכי!', p2col:'#9AD8F6',
+         pattern:[{t:'atk',v:6},{t:'atk',v:6},{t:'charge'},{t:'atk',v:12}], pattern2:[{t:'def'},{t:'atk',v:8},{t:'heal',v:10},{t:'charge'},{t:'atk',v:14}]},
+};
+const LVHP = {1:20, 2:24, 3:28, 4:32, 5:36, 6:40, 7:44};
+const INTENT = {atk:'sword', def:'shield', charge:'charge', burn:'fire', heal:'leaf'};
+const W = 480, H = 270;
+const MAI = {x:100, foot:198};
+const ENE = {x:360, foot:124};
+
+/* ---------- images ---------- */
+const IMG = {};
+function tint(img, col){ const c=document.createElement('canvas'); c.width=img.width; c.height=img.height;
+  const g=c.getContext('2d'); g.drawImage(img,0,0); g.globalCompositeOperation='source-atop'; g.fillStyle=col; g.fillRect(0,0,c.width,c.height); return c; }
+function load(){ return Promise.all(Object.entries(SPR).map(([k,src])=>new Promise(r=>{const i=new Image(); i.onload=()=>{IMG[k]={img:i,white:tint(i,'#ffffff'),red:tint(i,'#ff3b3b')}; r();}; i.src=src;}))); }
+const eh = () => IMG[S.en.spr] ? IMG[S.en.spr].img.height : 40;
+
+/* ---------- state ---------- */
+let S, enemyKey = 'tomato';
+function fresh(){
+  const E = ENEMIES[enemyKey];
+  const hp = LVHP[E.level];
+  S = { level:E.level, mai:{hp,max:hp,crunch:2,snack:0,guard:false,boost:false,roga:3,burn:0,spr:'mai_idle'},
+        en:{...E, cur:E.hp, step:0, alive:true, phase:1}, busy:false, over:false, turnArrow:null, pop:false, iritUsed:false,
+        fx:{shake:0, flash:null, mOff:0, eOff:0, numbers:[], burst:null, dissolve:null, maiBounce:0, maiFade:1, irit:null} };
+}
+
+/* ---------- canvas ---------- */
+const cv = document.getElementById('game'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+function drawSprite(key, cx, foot, mode, alpha=1){
+  const s = IMG[key]; if(!s) return; const im = mode==='white'?s.white:mode==='red'?s.red:s.img;
+  g.globalAlpha = alpha; g.drawImage(im, Math.round(cx - s.img.width/2), Math.round(foot - s.img.height)); g.globalAlpha = 1; }
+function shadow(cx, foot, rx){ g.fillStyle='rgba(58,38,24,.28)'; g.beginPath(); g.ellipse(cx, foot, rx, 4, 0, 0, 7); g.fill(); }
+
+/* pixel digits for damage numbers (part of the pixel art, not UI text) */
+const DIG = {
+  '0':'01110100011001110101110011000101110','1':'00100011000010000100001000010001110','2':'01110100010000100010001000100011111',
+  '3':'11110000010000101110000010000111110','4':'00010001100101010010111110001000010','5':'11111100001111000001000011000101110',
+  '6':'00110010001000011110100011000101110','7':'11111000010001000100010000100001000','8':'01110100011000101110100011000101110',
+  '9':'01110100011000101111000010001001100','-':'00000000000000011111000000000000000','+':'00000001000010011111001000010000000'};
+function pixNum(txt, cx, y, col, s){
+  const adv = 6*s, w = txt.length*adv - s, x0 = Math.round(cx - w/2);
+  const plot = (ox, oy, c) => { g.fillStyle = c; [...txt].forEach((ch,i)=>{ const m = DIG[ch]; if(!m) return;
+    for(let k=0;k<35;k++) if(m[k]==='1') g.fillRect(x0 + i*adv + (k%5)*s + ox, y + ((k/5)|0)*s + oy, s, s); }); };
+  for(const [ox,oy] of [[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1],[1,2],[0,2]]) plot(ox, oy, '#3A2618');
+  plot(0, 0, col);
+}
+function arrow(x, y){ g.fillStyle='#3A2618'; for(let i=0;i<6;i++) g.fillRect(x-5+i, y+i, 11-2*i, 1); g.fillRect(x-5,y-1,11,1);
+  g.fillStyle='#F2C54A'; for(let i=0;i<4;i++) g.fillRect(x-3+i, y+i, 7-2*i, 1); }
+
+let last = performance.now(), T = 0;
+function frame(now){
+  const dt = Math.min(50, now - last); last = now; T += dt; const F = S.fx;
+  let sx = 0, sy = 0; if(F.shake>0){ F.shake -= dt; const a = F.shakeAmp||2; sx = Math.round((Math.random()*2-1)*a); sy = Math.round((Math.random()*2-1)*a); }
+  g.setTransform(1,0,0,1,sx,sy); g.drawImage(IMG[S.en.bg].img,0,0);
+  const ek = S.en.spr, ew = IMG[ek] ? IMG[ek].img.width : 40;
+  if(S.en.alive){ shadow(ENE.x, ENE.foot, ew*0.45); drawSprite(ek, ENE.x + F.eOff, ENE.foot + Math.round(Math.sin(T/260)), F.flash&&F.flash.who==='en'?F.flash.mode:null); }
+  else if(F.dissolve) drawDissolve(F.dissolve, dt);
+  const mb = F.maiBounce>0 ? -Math.round(Math.abs(Math.sin(F.maiBounce/90))*6) : 0; if(F.maiBounce>0) F.maiBounce -= dt;
+  if(F.irit) drawSprite('irit', F.irit.x, MAI.foot + 4);
+  shadow(MAI.x, MAI.foot, 22); drawSprite(S.mai.spr, MAI.x + F.mOff, MAI.foot + mb, F.flash&&F.flash.who==='mai'?F.flash.mode:null, F.maiFade);
+  const who = S.turnArrow || (!S.busy && !S.over ? 'mai' : null);
+  if(who && !(who==='en' && !S.en.alive)){ const b = Math.round(Math.sin(T/160)*2);
+    arrow(who==='mai'?MAI.x:ENE.x, Math.max(4, who==='mai'? MAI.foot-104 : ENE.foot-eh()-14) + b); }
+  if(F.burst){ F.burst.t += dt; const p = F.burst.t/F.burst.dur;
+    if(p>=1) F.burst = null; else {
+      g.fillStyle = F.burst.col; g.globalAlpha = .22*(1-p); g.fillRect(-4,-4,W+8,H+8); g.globalAlpha = 1;
+      for(const q of F.burst.parts){ const r = q.sp*p*60; g.fillStyle = q.c; g.fillRect((F.burst.x+Math.cos(q.a)*r)|0, (F.burst.y+Math.sin(q.a)*r)|0, p<.7?3:2, p<.7?3:2); }
+      g.strokeStyle='#FFF6C8'; g.globalAlpha = 1-p; g.lineWidth = 2; g.beginPath(); g.arc(F.burst.x, F.burst.y, 6+p*46, 0, 7); g.stroke(); g.globalAlpha = 1; } }
+  for(const n of F.numbers){ n.t += dt; const p = n.t/800; g.globalAlpha = Math.max(0, 1 - Math.max(0,p-.6)/.4);
+    pixNum(n.txt, n.x, Math.round(n.y - Math.min(12, n.t/30)), n.col, n.s); g.globalAlpha = 1; }
+  F.numbers = F.numbers.filter(n=>n.t<800);
+  g.setTransform(1,0,0,1,0,0); requestAnimationFrame(frame);
+}
+
+/* death: dissolve into pixels */
+function startDissolve(){
+  const s = IMG[S.en.spr].img, c = document.createElement('canvas'); c.width=s.width; c.height=s.height;
+  const cg = c.getContext('2d'); cg.drawImage(s,0,0); const d = cg.getImageData(0,0,s.width,s.height).data;
+  const ox = Math.round(ENE.x - s.width/2), oy = Math.round(ENE.foot - s.height), parts=[];
+  for(let y=0;y<s.height;y++) for(let x=0;x<s.width;x++){ const i=(y*s.width+x)*4; if(d[i+3]>0)
+    parts.push({x:ox+x, y:oy+y, c:`rgb(${d[i]},${d[i+1]},${d[i+2]})`, delay:(s.height-y)*9+Math.random()*260, vx:(Math.random()*2-1)*.02, vy:-.01-Math.random()*.03}); }
+  S.fx.dissolve = {parts, t:0}; }
+function drawDissolve(D, dt){ D.t += dt; let alive = 0;
+  for(const p of D.parts){ const k = D.t - p.delay; let a = 1, x = p.x, y = p.y;
+    if(k>0){ a = Math.max(0, 1-k/420); x += p.vx*k; y += p.vy*k + k*k*.00004; } if(a<=0) continue; alive++;
+    g.globalAlpha = a; g.fillStyle = p.c; g.fillRect(x|0, y|0, 1, 1); }
+  g.globalAlpha = 1; if(!alive) S.fx.dissolve = null; }
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r=>setTimeout(r, ms));
+function say(text, who, ms=1300){
+  const el = document.createElement('div'); el.className = 'say'; el.dir = 'auto'; el.textContent = text;
+  const p = who==='mai' ? {x:MAI.x, y:MAI.foot-108} : who==='irit' ? {x:46, y:MAI.foot-104} : eh() > 90 ? {x:ENE.x - 40, y:ENE.foot-eh()+30} : {x:ENE.x, y:ENE.foot-eh()-10};
+  el.style.left = p.x*K+'px'; el.style.top = p.y*K+'px'; $('stage').appendChild(el); if(ms) setTimeout(()=>el.remove(), ms); }
+function msg(html){ $('msg').innerHTML = `<span>${html}</span>`; }
+async function lunge(who){ const dir = who==='mai'?1:-1, key = who==='mai'?'mOff':'eOff';
+  for(const v of [1,2,3,4,4,2,0]){ S.fx[key] = v*dir; await wait(28); } }
+async function hit(who, n, o={}){
+  const F = S.fx; const p = who==='mai' ? {x:MAI.x, y:MAI.foot-80} : {x:ENE.x, y:Math.max(10, ENE.foot-eh()-26)};
+  F.numbers.push({txt:(o.heal?'+':'-')+n, x:p.x, y:p.y, col:o.heal?'#7CF07C':o.weak?'#FFE066':'#FFFFFF', s:o.weak?3:2, t:0});
+  if(o.heal) return;
+  F.shake = o.big?260:170; F.shakeAmp = o.big?3:2;
+  for(const m of ['white',null,'red',null,'white',null]){ F.flash = m?{who,mode:m}:null; await wait(45); } }
+function burst(x, y, col, dur=450){ const parts=[], cols=[col,'#FFF4C2','#FFFFFF'];
+  for(let i=0;i<34;i++) parts.push({a:Math.random()*Math.PI*2, sp:.4+Math.random()*.9, c:cols[i%3]});
+  S.fx.burst = {x, y, col, dur, t:0, parts}; }
+
+/* ---------- the one button component ---------- */
+function act({ic, flav, title, desc, side='', cls='', id=''}){
+  return `<button class="act ${cls}" ${id?`id="${id}"`:''} ${flav?`data-flav="${flav}"`:''}>
+    <span class="tile">${icon(ic)}</span>
+    <span class="txt"><span class="t">${title}</span>${desc?`<span class="d">${desc}</span>`:''}</span>
+    <span class="side">${side}</span></button>`; }
+
+/* ---------- render ---------- */
+const intentOf = () => S.en.pattern[S.en.step % S.en.pattern.length];
+function setBar(id, v, max, hp=true){ const p = Math.max(0, v/max), el = $(id); el.querySelector('i').style.width = (p*100)+'%';
+  if(hp){ el.classList.toggle('mid', p<=.5 && p>=.3); el.classList.toggle('low', p<.3); } }
+function damageOf(m){ return m.pow + Math.floor((S ? S.level : 1)/2); }
+
+function buildMenu(){
+  $('moves').innerHTML = MOVES.map((m,i)=>{
+    const desc = m.pow ? `<bdi>${damageOf(m)}</bdi> נזק · ${FLAV[m.flav].he}${m.heal?` · מרפא <bdi>${m.heal}</bdi>`:''}` : m.d;
+    return act({ic:m.ic, flav:m.flav, title:m.he, desc, id:'mv'+i,
+      side:`<span class="cost">${m.cost? Array(m.cost).fill(icon('crunch')).join('') : '<span class="free">חינם</span>'}</span><span class="tag adv" data-adv hidden>סופר יעיל</span>`}); }).join('');
+  MOVES.forEach((m,i)=> $('mv'+i).onclick = () => playerMove(m));
+  $('items').innerHTML = act({ic:'rugelach', title:'רוגלך', desc:'', id:'roga'}) + act({ic:'flee', title:'בריחה', desc:'תמיד מצליחה', id:'flee'});
+  $('roga').onclick = togglePop; $('flee').onclick = flee;
+  $('rogaPop').innerHTML = act({ic:'rugelach', flav:'sweet', title:'לאכול', desc:'מחזיר <bdi>10</bdi> חיים', id:'eat'}) + act({ic:'rugelach', flav:'sweet', title:'לזרוק', desc:'<bdi>8</bdi> נזק', id:'throw'});
+  $('eat').onclick = eat; $('throw').onclick = throwR;
+  $('special').innerHTML = `<span class="tile">${icon('popcorn')}</span><span class="txt"><span class="t">פופקורן</span><span class="d">שלוש פגיעות מלוחות</span></span><span class="side"><span class="tag adv">מוכן</span></span>`;
+  $('special').onclick = special;
+}
+function render(){
+  const E = S.en, M = S.mai;
+  $('ename').textContent = E.he;
+  $('eweak').innerHTML = `${icon(FLAV[E.weak].ic||'salt')}חולשה: ${FLAV[E.weak].he}`;
+  setBar('ebar', E.cur, E.hp); $('ehp').textContent = `${Math.max(0,E.cur)}/${E.hp}`;
+  setBar('mbar', M.hp, M.max); $('mhp').textContent = `${Math.max(0,M.hp)}/${M.max}`;
+  $('mhud').classList.toggle('low', M.hp/M.max < .3 && M.hp > 0);
+  $('pips').innerHTML = [0,1,2,3,4].map(i=>icon(i<M.crunch?'crunch':'crunchOff')).join(''); $('mcr').textContent = `${M.crunch}/5`;
+  setBar('sbar', Math.min(100,M.snack), 100, false); $('msn').textContent = `${Math.min(100,M.snack)}%`;
+  // intent
+  const it = intentOf(), ib = $('intent'), danger = it.t==='charge' || it.t==='burn' || (it.t==='atk' && it.v>=6);
+  ib.innerHTML = icon(INTENT[it.t]) + (it.v ? `<bdi>${it.v}</bdi>` : '');
+  ib.className = 'ui' + (danger?' danger':''); ib.style.display = E.alive && !S.over ? 'flex' : 'none';
+  if(eh() > 90){ ib.style.left = (ENE.x - 108)*K + 'px'; ib.style.top = (ENE.foot - 96)*K + 'px'; }
+  else { ib.style.left = (ENE.x + 26)*K + 'px'; ib.style.top = (ENE.foot - eh() - 22)*K + 'px'; }
+  $('mlv').textContent = S.level; buildMenuDesc();
+  // buttons
+  const locked = S.busy || S.over;
+  MOVES.forEach((m,i)=>{ const b = $('mv'+i); b.disabled = locked || M.crunch < m.cost;
+    b.querySelector('[data-adv]').hidden = !(m.pow && m.flav === E.weak); });
+  $('roga').querySelector('.d') ? null : $('roga').querySelector('.txt').insertAdjacentHTML('beforeend','<span class="d"></span>');
+  $('roga').querySelector('.d').innerHTML = `נותרו <bdi>${M.roga}</bdi>`;
+  $('roga').disabled = locked || M.roga<=0; $('flee').disabled = locked || !!E.boss;
+  $('flee').querySelector('.d').textContent = E.boss ? 'לא בקרב בוס' : 'תמיד מצליחה';
+  $('roga').classList.toggle('sel', S.pop); $('rogaPop').style.display = S.pop && !locked ? 'flex' : 'none';
+  const pr = $('roga').getBoundingClientRect(), st = $('stage').getBoundingClientRect(), sc = st.width/1440;
+  $('rogaPop').style.left = ((pr.right - st.left)/sc - 280) + 'px';
+  $('special').style.display = M.snack >= 100 && !S.over ? 'grid' : 'none'; $('special').disabled = locked;
+}
+
+/* ---------- battle flow ---------- */
+function dmgTo(pow, flav){ let d = pow + Math.floor(S.level/2); const weak = flav === S.en.weak;
+  if(weak) d = Math.floor(d*(S.en.mult||1.5)); if(S.mai.boost) d = Math.floor(d*1.5); if(intentOf().t==='def') d = Math.floor(d*.5); return {d, weak}; }
+async function playerMove(m){
+  if(S.busy || S.over) return; S.busy = true; S.pop = false; render(); const M = S.mai; M.crunch -= m.cost;
+  if(m.guard){ M.guard = true; M.spr = 'mai_cuddle'; msg('מאי נעלמת לתוך הסווטשירט.'); burst(MAI.x, MAI.foot-50, '#C9CBCE', 320); await wait(650); }
+  else if(m.boost){ M.boost = true; M.spr = 'mai_glasses'; say('רק שאני לא אאבד אותם', 'mai', 1500); burst(MAI.x, MAI.foot-80, '#9C8CC4', 320); msg('המשקפיים ירדו לעיניים. המהלך הבא חזק פי <bdi>1.5</bdi>.'); await wait(950); }
+  else { msg(`מאי זורקת ${m.he}!`); await lunge('mai'); const {d, weak} = dmgTo(m.pow, m.flav); M.boost = false; if(M.spr==='mai_glasses') M.spr = 'mai_idle'; await damageEnemy(d, weak, m.he);
+    if(m.heal && M.hp > 0 && S.en.cur > 0){ const h = Math.min(m.heal, M.max - M.hp); if(h > 0){ M.hp += h; await hit('mai', h, {heal:true}); render(); } } }
+  if(await checkEnd()) return; await enemyTurn(); }
+async function damageEnemy(d, weak, what){ const E = S.en; E.cur -= d; S.mai.snack += weak?15:10;
+  const def = intentOf().t==='def';
+  msg(weak ? `סופר יעיל! ${what} פוגע ב${E.he}.` : def ? `${E.he} מתגוננת. הנזק נחתך בחצי.` : `${what} פוגע ב${E.he}.`);
+  await hit('en', d, {weak}); render(); await wait(300); await maybePhaseTwo(); }
+async function maybePhaseTwo(){ const E = S.en; if(!E.boss || E.phase===2 || E.cur<=0 || E.cur > E.hp/2) return;
+  E.phase = 2; msg(E.p2msg || `${E.he} מתחיל לבכות… ומתעצבן!`); S.fx.shake = 700; S.fx.shakeAmp = 4;
+  for(let i=0;i<4;i++){ S.fx.flash={who:'en',mode:'white'}; await wait(70); S.fx.flash=null; await wait(70); }
+  E.spr = E.spr2; E.pattern = E.pattern2; E.step = 0; burst(ENE.x, ENE.foot-60, E.p2col || '#8FD0F2', 600); render();
+  say(E.p2say || 'דמעות!', 'en', 1400); await wait(1000); msg(`שלב 2, "${E.p2name || 'דמעות'}": המכות חזקות יותר.`); await wait(700); }
+async function enemyTurn(){
+  const E = S.en, M = S.mai, it = intentOf(); S.turnArrow = 'en'; render(); await wait(450);
+  if(it.t==='atk'){ msg(`${E.he} תוקפת!`); await lunge('en'); let d = it.v; if(M.guard) d = Math.ceil(d*.5);
+    M.hp -= d; M.snack += 10; say('איכ לא', 'mai', 900); await hit('mai', d, {big:d>=6}); }
+  else if(it.t==='burn'){ msg(`${E.he} מצית! מאי נפגעת ונשרפת.`); await lunge('en'); let d = it.v; if(M.guard) d = Math.ceil(d*.5);
+    M.hp -= d; M.snack += 10; M.burn = Math.ceil(it.v/2); say('איכ לא', 'mai', 900); burst(MAI.x, MAI.foot-50, '#E2231A', 300); await hit('mai', d); }
+  else if(it.t==='heal'){ const h = Math.min(it.v, E.hp - E.cur); E.cur += h; msg(`${E.he} מנגב דמעות ומתאושש.`); burst(ENE.x, ENE.foot-40, '#7CF07C', 400); await hit('en', h, {heal:true}); render(); await wait(450); }
+  else if(it.t==='def'){ msg(`${E.he} מתכנסת מאחורי מגן.`); burst(ENE.x, ENE.foot-24, '#8FB8E8', 300); await wait(550); }
+  else if(it.t==='charge'){ msg(`${E.he} אוספת כוח. המכה הבאה תהיה כפולה.`); for(let i=0;i<3;i++){ S.fx.flash={who:'en',mode:'red'}; await wait(80); S.fx.flash=null; await wait(80);} }
+  // burn ticks at the start of Mai's turn (the sweatshirt halves it too)
+  if(M.burn && M.hp > 0){ const b = M.guard ? Math.ceil(M.burn*.5) : M.burn; M.burn = 0; render(); await wait(350);
+    M.hp -= b; msg(`מאי נשרפת: <bdi>${b}</bdi> נזק.`); await hit('mai', b); await wait(250); }
+  E.step++; M.guard = false; if(M.spr==='mai_cuddle') M.spr = M.boost ? 'mai_glasses' : 'mai_idle';
+  M.crunch = Math.min(5, M.crunch+1); S.turnArrow = null; render();
+  if(await checkEnd()) return;
+  if(E.boss && !S.iritUsed && M.hp/M.max < .3) await iritHelps(); S.busy = false; msg('מה מאי עושה?'); render(); }
+async function iritHelps(){ const M = S.mai; S.iritUsed = true; S.fx.irit = {x:-40};
+  for(let x=-40; x<=34; x+=6){ S.fx.irit.x = x; await wait(16); }
+  say('קחי רוגלך, מאמי!', 'irit', 1600); msg('אמא הגיעה עם רוגלך!'); await wait(700);
+  const h = Math.min(10, M.max - M.hp); M.hp += h; burst(MAI.x, MAI.foot-50, '#E0A45A', 400); await hit('mai', h, {heal:true}); render(); await wait(900);
+  for(let x=34; x>=-50; x-=8){ S.fx.irit.x = x; await wait(16); } S.fx.irit = null; }
+async function checkEnd(){
+  const E = S.en, M = S.mai;
+  if(E.cur<=0 && E.alive){ E.alive = false; S.over = true; render(); startDissolve(); msg(`${E.he} התפוררה.`); await wait(900);
+    S.fx.maiBounce = 700; say(E.boss ? 'תבכי, זה לא מרגש אותי' : 'מה יש בזה?', 'mai', 2400); await wait(1400);
+    if(E.boss) showResult('ניצחון על הבוס!', E.freed || 'גינת הבצל הירוק שוחררה. הנישנוש האגדי הראשון שלך:', true, true);
+    else showResult('ניצחון', `${E.he} כבר לא חוסמת את הדרך.`, true); return true; }
+  if(M.hp<=0){ S.over = true; render(); for(let a=1;a>=.2;a-=.1){ S.fx.maiFade = a; await wait(60);} say('מה אמרתי? מה ענית?', 'mai', 2400);
+    await wait(1200); showResult('פסילה', 'חוזרים לליזי האחרונה, עם כל הניסיון.', false); return true; }
+  return false; }
+function showResult(t, p, win, boss){ $('rtitle').textContent = t; $('rtext').textContent = p;
+  const E_ = S.en, lg = E_.legend || {he:'פופקורן', ic:'popcorn'}, xp = E_.xp || (boss?40:10), cg = E_.cig || (boss?15:3);
+  $('rewards').innerHTML = !win ? '' : boss ? `<span class="legend">${icon(lg.ic)}${lg.he}</span><span><bdi dir="ltr">+${xp}</bdi> ניסיון</span><span>${icon('cig')}<bdi dir="ltr">+${cg}</bdi></span>`
+    : `<span><bdi dir="ltr">+${xp}</bdi> ניסיון</span><span>${icon('cig')}<bdi dir="ltr">+${cg}</bdi></span>`;
+  $('rewards').style.display = win ? 'flex' : 'none'; $('result').style.display = 'flex'; S.busy = false; render(); }
+
+function togglePop(){ if(S.busy || S.over) return; S.pop = !S.pop; render(); }
+async function eat(){ if(S.busy) return; S.busy = true; S.pop = false; const M = S.mai; M.roga--; const h = Math.min(10, M.max-M.hp); M.hp += h;
+  msg('מאי אוכלת רוגלך של אמא.'); await hit('mai', h, {heal:true}); render(); await wait(500); await enemyTurn(); }
+async function throwR(){ if(S.busy) return; S.busy = true; S.pop = false; S.mai.roga--; render(); msg('מאי זורקת רוגלך!'); await lunge('mai');
+  let d = 8; if(intentOf().t==='def') d = 4; await damageEnemy(d, false, 'הרוגלך'); if(await checkEnd()) return; await enemyTurn(); }
+async function flee(){ if(S.busy || S.over) return; S.busy = true; S.pop = false; render(); msg('מאי בורחת.'); for(let i=0;i<8;i++){ S.fx.mOff -= 6; await wait(30);}
+  showResult('ברחת', 'הירק נשאר במפה. אפשר לחזור אליו אחר כך.', false); }
+async function special(){ if(S.busy) return; S.busy = true; S.pop = false; S.mai.snack = 0; render(); msg('פופקורן! שלוש פגיעות מלוחות.');
+  burst(ENE.x, ENE.foot-22, '#FFE58A', 550); await wait(200);
+  for(let i=0;i<3 && S.en.cur>0;i++){ const {d, weak} = dmgTo(5,'salty'); S.en.cur -= d; await hit('en', d, {weak, big:true}); render(); await wait(120); }
+  if(await checkEnd()) return; await enemyTurn(); }
+$('again').onclick = start;
+document.addEventListener('click', e => { if(S && S.pop && !e.target.closest('#rogaPop,#roga')){ S.pop = false; render(); } });
+
+document.querySelectorAll('[data-en]').forEach(b => b.onclick = () => { enemyKey = b.dataset.en; document.querySelectorAll('[data-en]').forEach(x=>x.classList.toggle('on', x===b)); start(); });
+$('tHalf').onclick = async () => { if(S.over || S.busy || !S.en.boss) return; S.en.cur = Math.ceil(S.en.hp/2)+1; render(); };
+$('tSnack').onclick = () => { if(!S.over){ S.mai.snack = 100; render(); } };
+$('tLow').onclick = () => { if(!S.over){ S.mai.hp = 5; render(); } };
+$('tReset').onclick = start;
+
+function start(){ fresh(); MOVES = S.en.moves || MOVES0; buildMenu(); $('result').style.display = 'none'; document.querySelectorAll('.say').forEach(e=>e.remove());
+  if(S.en.boss){ msg(`${S.en.he} ${S.en.wait || 'מחכה בכיכר'}. מבוס לא בורחים!`); setTimeout(()=>say('מה יש בזה?', 'mai', 1800), 400); }
+  else msg(`${S.en.he} חוסמת את הדרך!`); render(); }
+function buildMenuDesc(){ MOVES.forEach((m,i)=>{ if(m.pow){ const d = $('mv'+i).querySelector('.d'); if(d) d.innerHTML = `<bdi>${damageOf(m)}</bdi> נזק · ${FLAV[m.flav].he}${m.heal?` · מרפא <bdi>${m.heal}</bdi>`:''}`; } }); }
+function fit(){ const s = Math.min((innerWidth-16)/1440, (innerHeight-96)/810); const st = $('stage');
+  st.style.transform = `scale(${s})`; st.style.margin = `${(810*s-810)/2}px ${(1440*s-1440)/2}px`; if(S) render(); }
+addEventListener('resize', fit);
+setInterval(()=>{ if(S && $('mhud').classList.contains('low')) $('mhud').classList.toggle('blink'); }, 400);
+buildMenu();
+load().then(()=>{ fit(); start(); requestAnimationFrame(frame); });
+</script>
+</body>
+</html>

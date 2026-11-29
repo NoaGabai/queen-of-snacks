@@ -310,6 +310,20 @@ const ICONS = {
     '.oMMMmMMo...',
     '..oooooo....',
     '............'],
+  // אצבעות קינדר – הנישנוש האגדי של בוס 3 (מ-battle_screen.html של העיצוב, 25.11, בלי שינוי)
+  kinder: [
+    '..oooo......',
+    '..oCKo.oooo.',
+    '..oKKo.oCKo.',
+    '..oWeo.oKKo.',
+    '..oWeo.oWeo.',
+    '..oKKo.oWeo.',
+    '..oKKo.oKKo.',
+    '..oWeo.oKKo.',
+    '..oWeo.oWeo.',
+    '..oKKo.oWeo.',
+    '..oooo.oKKo.',
+    '.......oooo.'],
   // moves without an icon until 24.11 + the 6 accessories (closet.py)
   chocbite: [
     '............',

@@ -35,15 +35,6 @@ const WORLD2_IMAGES = () => {
   return list;
 };
 
-// מסכת ההליכה: base64 של ביטים (480×270, שורה אחרי שורה), נפרסת פעם אחת לכל מסך
-const W2_WALK = {};
-function w2Walk(sid) {
-  if (W2_WALK[sid]) return W2_WALK[sid];
-  const bin = atob(ART.world2[sid].walk), m = new Uint8Array(W * H);
-  for (let i = 0; i < m.length; i++) m[i] = (bin.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1;
-  return (W2_WALK[sid] = m);
-}
-
 const World2Scene = {
   id: 'world2', countsTime: true,
 
@@ -70,7 +61,7 @@ const World2Scene = {
 
   // מעבר למסך אחר במפה
   go(sid, spawn) {
-    this.cur = sid; this.Lay = ART.world2[sid]; this.mask = w2Walk(sid);
+    this.cur = sid; this.Lay = ART.world2[sid]; this.mask = walkMask('world2', sid);
     this.veg = (this.Lay.veggies || []).map((v, i) => ({ ...v, key: `w2:${sid}:${i}`, t: Math.random() * 1000, dir: 1, alive: !Save.state.defeated[`w2:${sid}:${i}`], poof: 0 }));
     this.w.place(spawn[0], spawn[1]);
     this.L.q('.where').innerHTML = `ביצת החמוצים · <span class="sub">${W2_NAMES[sid]}</span>`;

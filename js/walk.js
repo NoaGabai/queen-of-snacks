@@ -167,6 +167,16 @@ class Walker {
   }
 }
 
+// מסכת הליכה של מסך במפה (ART[world][sid].walk): base64 של ביטים (480×270, שורה אחרי שורה; 1 = מותר לעמוד).
+// נפרסת פעם אחת לכל מסך. בלי getImageData, כדי שיעבוד גם מ-file://
+const _walkMasks = {};
+function walkMask(world, sid) {
+  const k = world + '/' + sid; if (_walkMasks[k]) return _walkMasks[k];
+  const bin = atob(ART[world][sid].walk), m = new Uint8Array(W * H);
+  for (let i = 0; i < m.length; i++) m[i] = (bin.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1;
+  return (_walkMasks[k] = m);
+}
+
 function goldArrow(x, y) {
   ctx.fillStyle = '#3A2618'; for (let i = 0; i < 6; i++) ctx.fillRect(x - 5 + i, y + i, 11 - 2 * i, 1); ctx.fillRect(x - 5, y - 1, 11, 1);
   ctx.fillStyle = '#F2C54A'; for (let i = 0; i < 4; i++) ctx.fillRect(x - 3 + i, y + i, 7 - 2 * i, 1);

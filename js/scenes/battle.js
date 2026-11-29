@@ -16,6 +16,11 @@ const LEGENDARY = [
     run: async B => { for (let i = 0; i < LG.popcorn.hits && B.S.en.cur > 0; i++) { const { d, weak } = B.dmgTo(LG.popcorn.pow, 'salty', { noLevel: true }); await B.damageEnemy(d, weak, null, { big: true, quiet: i > 0 }); await wait(120); } } },
   { he: 'תפוצ׳יפס', ic: 'chips', d: `<bdi>${LG.chips.pow}</bdi> נזק מלוח, דרך הגנה`,
     run: async B => { const { d, weak } = B.dmgTo(LG.chips.pow, 'salty', { noLevel: true, pierce: true, noBoost: true }); await B.damageEnemy(d, weak, 'התפוצ׳יפס', { big: true, pierce: true }); } },
+  { he: 'אצבעות קינדר', ic: 'kinder', d: `ריפוי מלא ו-<bdi>${LG.kinder.pow}</bdi> נזק מתוק`,
+    run: async B => {
+      const M = B.S.mai, h = M.max - M.hp; M.hp = M.max; if (h > 0) { await B.hit('mai', h, { heal: true }); B.render(); await wait(300); }
+      const { d, weak } = B.dmgTo(LG.kinder.pow, 'sweet', { noLevel: true }); await B.damageEnemy(d, weak, 'אצבעות הקינדר', { big: true });
+    } },
 ];
 // כל התמונות של הקרב (לפי האויבים בהגדרות)
 const BATTLE_IMAGES = () => {
@@ -304,7 +309,7 @@ const BattleScene = {
       if (it.t === 'burn') { const b = it.burn != null ? it.burn : Math.ceil(it.v / 2); M.burn = M.guard ? Math.ceil(b * X.guard) : b; }
     } else if (it.t === 'def') { this.msg(`${E.he} ${this.v('מתכנס', 'מתכנסת')} מאחורי מגן.`); this.burst(BENE.x, BENE.foot - 24, '#8FB8E8', 300); await wait(550); }
     else if (it.t === 'charge') { this.msg(`${E.he} ${this.v('אוסף', 'אוספת')} כוח. המכה הבאה תהיה חזקה.`); for (let i = 0; i < 3; i++) { S.fx.flash = { who: 'en', mode: '#ff3b3b' }; await wait(80); S.fx.flash = null; await wait(80); } }
-    else if (it.t === 'heal') { const h = Math.min(it.v, E.hp - E.cur); E.cur += h; this.msg(`${E.he} ${this.v('אוכל', 'אוכלת')} סופר-פוד.`); await this.hit('en', h, { heal: true }); }
+    else if (it.t === 'heal') { const h = Math.min(it.v, E.hp - E.cur); E.cur += h; this.msg(`${E.he} ${E.healMsg || this.v('אוכל סופר-פוד.', 'אוכלת סופר-פוד.')}`); this.burst(BENE.x, BENE.foot - 40, '#7CF07C', 400); await this.hit('en', h, { heal: true }); this.render(); await wait(450); }
     E.step++; M.guard = false; if (M.spr === 'mai3_cuddle') M.spr = M.boost ? 'mai3_glasses' : 'mai3_idle';
     // שריפה על מאי: בתחילת התור שלה
     if (M.burn && M.hp > 0) { const d = M.burn; M.burn = 0; this.render(); await wait(350); M.hp -= d; this.msg(`מאי נשרפת: <bdi>${d}</bdi> נזק.`); await this.hit('mai', d, {}); await wait(250); }
