@@ -344,3 +344,7 @@ body.compact .battle .specialWrap { left: auto; right: 12px; bottom: 198px; widt
 body.compact .closet { top: 12px; bottom: 12px; right: 12px; width: 560px; padding: 10px 14px; gap: 8px; }
 body.compact .closet .grid .act .t { font-size: 20px; }
 body.compact .closet .info { min-height: 0; padding: 6px 12px; }
+
+/* טלפון לאורך: כל הדף מסובב 90° (engine.js / fit), אז לא צריך לבקש לסובב */
+html.rot body { position: fixed; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; }
+html.rot #rotate { display: none !important; }

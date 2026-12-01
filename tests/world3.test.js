@@ -10,8 +10,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function until(fn, ms = 6000, step = 50) { const t0 = performance.now(); while (performance.now() - t0 < ms) { try { if (fn()) return true; } catch (_) { } await sleep(step); } return false; }
 
 // נגיעה אמיתית בקנבס, בנקודה בעולם (480×270)
+// נקודה בעולם ← נקודה במסך (גם כשהדף מסובב בטלפון לאורך)
+function client(x, y) { const R = Screen.rect; const p = Screen.fromLocal(R.x + x / W * R.w, R.y + y / H * R.h); return { clientX: p.x, clientY: p.y }; }
 function tap(x, y, type = 'touch') {
-  const r = canvas.getBoundingClientRect(), cx = r.left + x / W * r.width, cy = r.top + y / H * r.height;
+  const { clientX: cx, clientY: cy } = client(x, y);
   const o = { clientX: cx, clientY: cy, pointerId: 7, pointerType: type, button: 0, bubbles: true, cancelable: true };
   canvas.dispatchEvent(new PointerEvent('pointerdown', o)); canvas.dispatchEvent(new PointerEvent('pointerup', o));
 }
@@ -76,7 +78,7 @@ export async function run({ pump = false, fps = 60 } = {}) {
   await T('מונה סודות: שקיות 0/3 · חברה ?', async () => { await sleep(100); const t = document.querySelector('.secrets').textContent; return t.includes('0/3') && t.includes('?'); });
   await T('נגיעה ברצפה = מאי הולכת לשם', async () => { tap(110, 214); await walkDone(); return Math.hypot(mai().x - 110, mai().y - 214) < 4; });
   await T('גרירה = מאי הולכת אחרי האצבע', async () => {
-    const r = canvas.getBoundingClientRect(), p = (x, y) => ({ clientX: r.left + x / W * r.width, clientY: r.top + y / H * r.height, pointerId: 9, pointerType: 'touch', bubbles: true });
+    const p = (x, y) => ({ ...client(x, y), pointerId: 9, pointerType: 'touch', bubbles: true });
     const x0 = mai().x; canvas.dispatchEvent(new PointerEvent('pointerdown', p(x0, mai().y))); await sleep(50);
     canvas.dispatchEvent(new PointerEvent('pointermove', p(x0 + 60, mai().y))); await sleep(500);
     canvas.dispatchEvent(new PointerEvent('pointerup', p(x0 + 60, mai().y))); return mai().x > x0 + 15;
@@ -94,8 +96,8 @@ export async function run({ pump = false, fps = 60 } = {}) {
   await T('שקית מטבע: +10 סיגריות, מונה 1/3', async () => { const c0 = st().cigs, b = L('s1').bags.coin; tap(b.x, b.foot - 8); await walkDone(); await sleep(250); return st().cigs === c0 + 10 && st().bags['w3-coin'] && document.querySelector('.secrets').textContent.includes('1/3'); });
   await T('שקית מהלך: רוטב צ׳ילי נפתח', async () => { const b = L('s1').bags.move; tap(b.x, b.foot - 8); await walkDone(); await until(() => dialogText().includes('רוטב'), 2000); return st().movesUnlocked.includes('chili') && dialogText().includes('רוטב צ׳ילי'); });
   await T('תווית ריחוף עם העכבר על המנגל', async () => {
-    const [bx, by] = L('s1').braziers[0], r = canvas.getBoundingClientRect();
-    canvas.dispatchEvent(new PointerEvent('pointermove', { clientX: r.left + bx / W * r.width, clientY: r.top + (by - 4) / H * r.height, pointerType: 'mouse', bubbles: true }));
+    const [bx, by] = L('s1').braziers[0];
+    canvas.dispatchEvent(new PointerEvent('pointermove', { ...client(bx, by - 4), pointerType: 'mouse', bubbles: true }));
     await sleep(200); const lb = document.querySelector('.wlabel'); return !lb.hidden && lb.textContent.includes('מנגל');
   });
   await T('נגיעה במנגל = הולכת ואומרת "מה יש בזה?"', async () => { const [bx, by] = L('s1').braziers[1]; tap(bx, by - 4); await walkDone(); await sleep(150); return bubbles().includes('מה יש בזה'); });
@@ -115,8 +117,10 @@ export async function run({ pump = false, fps = 60 } = {}) {
   // ----- מה שבכל מסך נגיש בהליכה
   const reach = async (sid, from, pt) => { await enterW3(sid, from[0], from[1]); return goTo(pt[0], pt[1]); };
   await T('מסך 1: מגיעים לליזי, לשתי השקיות ולשתי היציאות', async () => {
-    const s = L('s1'); const pts = [s.lizzy.at, s.bags.move.at, s.bags.coin.at, [300, 8], [474, 204]];
-    for (const p of pts) if (!await reach('s1', [46, 258], p)) return false; return true;
+    // (שקית נפתחת לבד כשמאי במרחק 7 ממנה ועוצרת שם – אז לשקיות מספיק שהיא תגיע עד 8)
+    const s = L('s1'); for (const p of [s.lizzy.at, [300, 8], [474, 204]]) if (!await reach('s1', [46, 258], p)) return false;
+    for (const b of [s.bags.move.at, s.bags.coin.at]) { await reach('s1', [46, 258], b); if (Math.hypot(mai().x - b[0], mai().y - b[1]) > 8) return false; }
+    return true;
   });
   await T('מסך 2: מגיעים לשי דרך הפרצה', async () => reach('s2', [12, 204], L('s2').shai.at));
   await T('מסך 3: מגיעים לליזי 2 ולבמה', async () => (await reach('s3', [300, 256], L('s3').lizzy.at)) && reach('s3', [300, 256], L('s3').gate_at));

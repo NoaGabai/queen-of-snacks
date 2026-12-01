@@ -51,12 +51,12 @@ class FocusList {
   move(dir) {
     const it = this.items(); if (!it.length) return;
     if (!this.cur || !it.includes(this.cur)) { this.set(it[0], true); return; }
-    const c = this.cur.getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height / 2;
+    const c = Screen.localRect(this.cur), cx = c.left + c.width / 2, cy = c.top + c.height / 2;
     const v = dir === 'up' || dir === 'down', sign = (dir === 'down' || dir === 'right') ? 1 : -1;
     let best = null, bs = Infinity, wrap = null, ws = Infinity;
     for (const b of it) {
       if (b === this.cur) continue;
-      const r = b.getBoundingClientRect(), dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy;
+      const r = Screen.localRect(b), dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy;
       const main = (v ? dy : dx) * sign, cross = Math.abs(v ? dx : dy);
       if (main > 4) { const s = main + cross * 2; if (s < bs) { bs = s; best = b; } }
       else if (v && main < -4) { const s = -main * 100 - cross; if (s < ws) { ws = s; wrap = b; } }   // גלישה מהסוף להתחלה

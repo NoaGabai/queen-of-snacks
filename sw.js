@@ -1,6 +1,6 @@
 // נוצר אוטומטית ע"י tools/build_sw.py – לא לערוך ידנית. טיקט #1 (PWA).
 // שומר את כל קובצי המשחק בטלפון, כדי שיעבוד גם בלי אינטרנט. גרסה חדשה = כל שינוי בקבצים.
-const VERSION = '76b0977815a2';
+const VERSION = '6883f9f99ddb';
 const CACHE = 'qos-' + VERSION;
 const FILES = [
   './',

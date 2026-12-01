@@ -85,7 +85,7 @@ const BattleScene = {
   // כך שהרגליים של מאי נשארות מעל התפריט. השמיים למעלה נחתכים קצת.
   layoutShift() {
     const m = this.L.q('.menu'); if (!m) return;
-    const top = (Screen.toUI(0, m.getBoundingClientRect().top).y - Screen.wy0) / Screen.k;   // ראש התפריט, ביחידות עולם
+    const top = (Screen.rectUI(m).top - Screen.wy0) / Screen.k;   // ראש התפריט, ביחידות עולם
     // בוס גבוה: מזיזים פחות, כדי שהפנים שלו לא ייכנסו מתחת ללוחות שלמעלה
     this.dy = clamp(Math.ceil(BMAI.foot + 3 - top), 0, this.eh() > 90 ? 12 : 24);
   },
@@ -121,7 +121,7 @@ const BattleScene = {
   tip(text, anchor, where = 'above', keep) {
     if (!anchor) return;
     if (!keep) this.clearTips();
-    const r = anchor.getBoundingClientRect(), p = Screen.toUI(r.left + r.width / 2, where === 'below' ? r.bottom : r.top);
+    const r = Screen.rectUI(anchor), p = { x: r.left + r.width / 2, y: where === 'below' ? r.bottom : r.top };
     const x = p.x, y = where === 'below' ? p.y + 70 : p.y - 8;
     const b = document.createElement('div'); b.className = 'say tut' + (where === 'below' ? ' up' : ''); b.textContent = text;
     b.style.left = clamp(x, 110, Screen.uw - 110) + 'px'; b.style.top = y + 'px';
@@ -225,7 +225,7 @@ const BattleScene = {
     rb.disabled = locked || M.roga <= 0; rb.classList.toggle('sel', S.pop);
     const fb = L.q('[data-k="flee"]'); fb.disabled = locked || !!E.boss; fb.querySelector('.d').textContent = E.boss ? 'לא בקרב בוס' : 'תמיד מצליחה';
     const pop = q('.rogaPop'); pop.hidden = !(S.pop && !locked);
-    if (!pop.hidden) { const r = rb.getBoundingClientRect(); pop.style.left = (Screen.toUI(r.right, 0).x - 280) + 'px'; }
+    if (!pop.hidden) pop.style.left = (Screen.rectUI(rb).right - 280) + 'px';
     L.el.querySelectorAll('.special').forEach(sp => { sp.hidden = !(M.snack >= 100 && !S.over); sp.disabled = locked; });
     L.focus.refresh(S.pop && !locked ? 'eat' : undefined);
   },

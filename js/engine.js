@@ -39,10 +39,22 @@ function safeArea() {
   return { t: parseFloat(c.paddingTop) || 0, r: parseFloat(c.paddingRight) || 0, b: parseFloat(c.paddingBottom) || 0, l: parseFloat(c.paddingLeft) || 0 };
 }
 const AMB = document.getElementById('amb'), actx = AMB.getContext('2d');
+// טלפון לאורך (למשל כשנעילת הסיבוב דלוקה – ב-iPhone אפליקציה במסך הבית לא יכולה לכפות רוחב):
+// מסובבים את כל הדף 90° בכיוון השעון, ומאי מחזיקה את הטלפון כשהחלק העליון שלו לשמאל.
+// אחרי הסיבוב המשחק "רואה" מסך לרוחב, וכל השאר עובד כרגיל. נגיעות מתורגמות ב-Screen.toLocal.
+const COARSE = window.matchMedia ? matchMedia('(pointer: coarse)') : { matches: false };
 function fit() {
-  const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
-  const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-  const a = safeArea(), uw = Math.max(1, vw - a.l - a.r), uh = Math.max(1, vh - a.t - a.b);
+  const rw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+  const rh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  const rot = COARSE.matches && rh > rw;
+  Screen.rot = rot; Screen.rawW = rw;
+  document.documentElement.classList.toggle('rot', rot);
+  const bs = document.body.style;
+  if (rot) Object.assign(bs, { width: rh + 'px', height: rw + 'px', transform: `translate(${rw}px, 0) rotate(90deg)` });
+  else Object.assign(bs, { width: '', height: '', transform: '' });
+  const vw = rot ? rh : rw, vh = rot ? rw : rh;
+  const s0 = safeArea(), a = rot ? { t: s0.r, r: s0.b, b: s0.l, l: s0.t } : s0;   // מרווחי הבטיחות מסתובבים יחד עם המסך
+  const uw = Math.max(1, vw - a.l - a.r), uh = Math.max(1, vh - a.t - a.b);
   // העולם: הכי גדול שנכנס בשטח השימושי, באמצע
   const s = Math.min(uw / 1440, uh / 810);
   Screen.scale = s; Screen.u = s * K;                         // u = פיקסלי CSS ליחידת עולם
@@ -73,7 +85,21 @@ function fit() {
 const ux = x => Screen.wx0 + x * Screen.k;
 const uy = y => Screen.wy0 + y * Screen.k;
 // מסך (clientX/Y) ← פיקסלי ממשק
-Screen.toUI = (cx, cy) => ({ x: (cx - Screen.area.x) / Screen.su, y: (cy - Screen.area.y) / Screen.su });
+// מסך (clientX/Y) ← הדף (כשהדף מסובב, Screen.rot): הציר x של הדף יורד במסך, והציר y הולך שמאלה
+Screen.toLocal = (cx, cy) => Screen.rot ? { x: cy, y: Screen.rawW - cx } : { x: cx, y: cy };
+Screen.fromLocal = (x, y) => Screen.rot ? { x: Screen.rawW - y, y: x } : { x, y };
+Screen.toUI = (cx, cy) => { const p = Screen.toLocal(cx, cy); return { x: (p.x - Screen.area.x) / Screen.su, y: (p.y - Screen.area.y) / Screen.su }; };
+// המלבן של אלמנט, בכיוון של הדף (getBoundingClientRect נותן אותו בכיוון של המסך)
+Screen.localRect = el => {
+  const r = el.getBoundingClientRect();
+  const o = Screen.rot ? { left: r.top, top: Screen.rawW - r.right, right: r.bottom, bottom: Screen.rawW - r.left } : { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+  o.width = o.right - o.left; o.height = o.bottom - o.top; return o;
+};
+// המלבן של אלמנט בפיקסלי ממשק
+Screen.rectUI = el => {
+  const r = Screen.localRect(el), A = Screen.area, s = Screen.su;
+  return { left: (r.left - A.x) / s, top: (r.top - A.y) / s, right: (r.right - A.x) / s, bottom: (r.bottom - A.y) / s, width: r.width / s, height: r.height / s };
+};
 // מגבילים מספר לטווח
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -202,8 +228,8 @@ window.addEventListener('blur', () => { Input.held = {}; });
 
 // מיקום נגיעה ← קואורדינטות עולם 480×270
 function toGame(clientX, clientY) {
-  const r = canvas.getBoundingClientRect();
-  return { x: (clientX - r.left) / r.width * W, y: (clientY - r.top) / r.height * H };
+  const p = Screen.toLocal(clientX, clientY), r = Screen.rect;
+  return { x: (p.x - r.x) / r.w * W, y: (p.y - r.y) / r.h * H };
 }
 
 // לחיצה / גרירה על העולם (הקנבס, או השוליים המטושטשים סביבו)

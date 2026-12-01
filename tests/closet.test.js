@@ -9,7 +9,8 @@
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function until(fn, ms = 5000, step = 50) { const t0 = performance.now(); while (performance.now() - t0 < ms) { try { if (fn()) return true; } catch (_) { } await sleep(step); } return false; }
 function tap(x, y) {
-  const r = canvas.getBoundingClientRect(), o = { clientX: r.left + x / W * r.width, clientY: r.top + y / H * r.height, pointerId: 7, pointerType: 'touch', button: 0, bubbles: true, cancelable: true };
+  const R = Screen.rect, c = Screen.fromLocal(R.x + x / W * R.w, R.y + y / H * R.h);   // גם כשהדף מסובב
+  const o = { clientX: c.x, clientY: c.y, pointerId: 7, pointerType: 'touch', button: 0, bubbles: true, cancelable: true };
   canvas.dispatchEvent(new PointerEvent('pointerdown', o)); canvas.dispatchEvent(new PointerEvent('pointerup', o));
 }
 function press(k) { const b = document.querySelector(`[data-k="${k}"]`); if (!b || b.disabled) return false; b.click(); return true; }
@@ -85,9 +86,9 @@ export async function run({ pump = false, fps = 60 } = {}) {
   });
   await T('טלפון לרוחב (750×340): הלוח בתוך המסך, ולא מכסה את מאי', async () => {
     Game.goClean(ClosetScene, { instant: true }); await sleep(200);
-    const p = document.querySelector('.closet').getBoundingClientRect(), stage = canvas.getBoundingClientRect();
-    const maiRight = stage.left + (CLOSET_MAI.x + 40) / W * stage.width;
-    return p.bottom <= innerHeight + 1 && p.top >= -1 && p.right <= innerWidth + 1 && p.left > maiRight;
+    const p = Screen.localRect(document.querySelector('.closet')), R = Screen.rect, maiRight = R.x + (CLOSET_MAI.x + 40) / W * R.w;
+    const vw = Screen.rot ? innerHeight : innerWidth, vh = Screen.rot ? innerWidth : innerHeight;   // הדף מסובב: הרוחב והגובה מתחלפים
+    return p.bottom <= vh + 1 && p.top >= -1 && p.right <= vw + 1 && p.left > maiRight;
   });
   await T('הרשת נגללת כשהיא לא נכנסת', async () => { const g = document.querySelector('.closet .grid'); return getComputedStyle(g).overflowY === 'auto' && g.clientHeight > 40; });
 
