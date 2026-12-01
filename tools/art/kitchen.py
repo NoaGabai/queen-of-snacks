@@ -463,31 +463,56 @@ def ghost(name):
 
 
 # =============================================================== LEGENDARY SNACK SHELF
-SNACK_SLOTS = [(314, 49), (326, 49), (338, 49), (320, 75), (334, 75)]   # top-left of 11x12 slots
+# The shelf shows the same 12x12 pixel icons as the battle UI (copy of assets/snacks.js, 01.12 —
+# keep the two in sync). One icon pixel = one world pixel. Ticket: אייקוני הנישנושים האגדיים.
+SNACK_PAL = {'o': '3A2618', 'W': 'FFFFFF', 'T': 'F4F1E8', 'V': 'FFF6D6', 'Y': 'FFE066', 'R': 'E2231A',
+             'C': 'E0A45A', 'c': 'A86A2E', 'K': '5A3420', 'Q': 'E6DCC8', 'e': 'F2ECDD',
+             'J': 'F4C45C', 'j': 'C8862C', 'I': 'FFE9A8', 'i': 'A86A24', 'A': 'F2B140', 'Z': 'FFD27A', 'X': 'C9822A'}
+SNACK_ROWS = [
+    ['..oo.oo.oo..', '.oVVoVVoVVo.', 'oVVVVVVVVVVo', 'oVYVVYVVVYVo', '.oRRWWRRWWo.', '.oRRWWRRWWo.',
+     '.oRRWWRRWWo.', '..oRWWRRWo..', '..oRWWRRWo..', '..oRWWRRWo..', '..oooooooo..', '............'],   # popcorn
+    ['............', '...oooooo...', '...ojIJjjo..', '..ojjIJjIJo.', '...oIJjIIJjo', '..ooJjjIJjIo',
+     '.ojIojJJJjIo', 'oJjIJoojjJoo', 'oJjIJjIooo..', 'oJjIJjjJo...', '.oojijoo....', '..oooo......'],   # chips
+    ['..oooo......', '..oCKo.oooo.', '..oKKo.oCKo.', '..oWeo.oKKo.', '..oWeo.oWeo.', '..oKKo.oWeo.',
+     '..oKKo.oKKo.', '..oWeo.oKKo.', '..oWeo.oWeo.', '..oKKo.oWeo.', '..oooo.oKKo.', '.......oooo.'],   # kinder
+    ['...oo.oo.oo.', '..oZAoZAoZAo', '..oAAoAAoAXo', '..oAAoAAoAXo', '..oAAAAAoAXo', 'ooAAAAAAAAXo',
+     'oZAAAooAAAXo', 'oAAAo..oAXo.', '.oAAo..oAXo.', '.oXAAooAXXo.', '..oXXXXXXo..', '...oooooo...'],   # cheetos (hand)
+    ['............', '............', '...oooooo...', '..oWWTWWWo..', '.oWTWWWTWWo.', 'oCWWTWWWTWCo',
+     'oCCWCCWCCCCo', 'oQQQQQQQQQQo', 'oCCCCCCCCCco', '.occcccccco.', '..oooooooo..', '............'],   # sufganiya
+]
+SHELF_TOPS = (62, 88)                     # wooden boards (see room())
+SNACK_COLS = [(312, 0), (325, 0), (338, 0), (318, 1), (332, 1)]   # x of each 12x12 cell, which board
+
+
+def _snack_bottom(i):
+    return max(y for y, r in enumerate(SNACK_ROWS[i]) if r.strip('.'))
+
+
+SNACK_SLOTS = [(x, SHELF_TOPS[b] - 1 - _snack_bottom(i)) for i, (x, b) in enumerate(SNACK_COLS)]   # top-left of 12x12 cells
+
+
+def _snack_icon(i):
+    im = new(); x0, y0 = SNACK_SLOTS[i]; px = im.load()
+    for y, r in enumerate(SNACK_ROWS[i]):
+        for x, ch in enumerate(r):
+            if ch in SNACK_PAL: px[x0 + x, y0 + y] = hx(SNACK_PAL[ch])
+    return im
 
 
 def snack(i):
-    im = new(); d = ImageDraw.Draw(im); x, y = SNACK_SLOTS[i]
-    glow = Image.new('RGBA', (W, H), (0, 0, 0, 0)); g = ImageDraw.Draw(glow); g.ellipse((x - 2, y - 2, x + 12, y + 13), fill=(255, 214, 102, 70))
-    if i == 0:   # popcorn bowl
-        d.polygon([(x + 1, y + 6), (x + 9, y + 6), (x + 8, y + 12), (x + 2, y + 12)], fill=hx('E2231A'))
-        d.line((x + 4, y + 7, x + 4, y + 11), fill=hx('FFFFFF')); d.line((x + 6, y + 7, x + 6, y + 11), fill=hx('FFFFFF'))
-        for px, py in ((2, 4), (4, 3), (6, 4), (8, 4), (3, 5), (5, 5), (7, 5), (5, 2)): d.rectangle((x + px, y + py, x + px + 1, y + py + 1), fill=hx('FFF6D6'))
-    elif i == 1: # chips pile
-        for px, py in ((1, 9), (4, 8), (7, 9), (2, 6), (6, 6), (4, 4)): d.ellipse((x + px, y + py, x + px + 4, y + py + 3), fill=hx('F2C54A')); d.point((x + px + 1, y + py + 1), hx('FFE58A'))
-    elif i == 2: # chocolate fingers
-        for k in range(3): d.rectangle((x + 2 + k * 3, y + 3 + k, x + 3 + k * 3, y + 12), fill=hx('7A4A2A')); d.point((x + 2 + k * 3, y + 6 + k), hx('FFFFFF'))
-    elif i == 3: # cheese puffs
-        for px, py in ((1, 8), (5, 9), (3, 5), (7, 6)): d.arc((x + px, y + py, x + px + 5, y + py + 4), 180, 360, fill=hx('F28C38')); d.point((x + px + 2, y + py), hx('FFB060'))
-    else:        # plain sufganiya (the biggest)
-        d.ellipse((x - 1, y + 3, x + 11, y + 12), fill=hx('E0A45A')); d.ellipse((x, y + 3, x + 10, y + 8), fill=hx('F2C68A'))
-        for px in (2, 5, 8): d.point((x + px, y + 5), hx('FFFFFF')); d.point((x + px - 1, y + 6), hx('FFFFFF'))
-    return Image.alpha_composite(glow, outline(im))
+    x, y = SNACK_SLOTS[i]
+    glow = Image.new('RGBA', (W, H), (0, 0, 0, 0)); g = ImageDraw.Draw(glow); g.ellipse((x - 2, y - 1, x + 13, y + 13), fill=(255, 214, 102, 70))
+    return Image.alpha_composite(glow, _snack_icon(i))
 
 
 def snack_slot(i):
-    im = new(); d = ImageDraw.Draw(im); x, y = SNACK_SLOTS[i]
-    dashed_rect(d, x, y + 1, x + 10, y + 12, hx('A07A4E', 190)); return im
+    """Empty spot = dashed silhouette of the snack itself (same rule as the decor ghosts)."""
+    a = np.array(_snack_icon(i)); m = a[:, :, 3] > 0
+    er = m.copy(); er[1:, :] &= m[:-1, :]; er[:-1, :] &= m[1:, :]; er[:, 1:] &= m[:, :-1]; er[:, :-1] &= m[:, 1:]
+    edge = m & ~er; yy, xx = np.mgrid[0:H, 0:W]
+    out = np.zeros_like(a); out[m] = (255, 250, 240, 50)
+    out[edge & (((xx + yy) // 2) % 2 == 0)] = (160, 122, 78, 200)
+    return Image.fromarray(out)
 
 
 # =============================================================== MAP-SCALE CHARACTERS (24x36)

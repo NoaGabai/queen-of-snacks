@@ -1,6 +1,6 @@
 // נוצר אוטומטית ע"י tools/build_sw.py – לא לערוך ידנית. טיקט #1 (PWA).
 // שומר את כל קובצי המשחק בטלפון, כדי שיעבוד גם בלי אינטרנט. גרסה חדשה = כל שינוי בקבצים.
-const VERSION = '6883f9f99ddb';
+const VERSION = '3306a1479a91';
 const CACHE = 'qos-' + VERSION;
 const FILES = [
   './',
@@ -74,6 +74,16 @@ const FILES = [
   'assets/mai3_cuddle.png',
   'assets/mai3_glasses.png',
   'assets/mai3_idle.png',
+  'assets/snacks/cheetos.png',
+  'assets/snacks/cheetos_halo.png',
+  'assets/snacks/chips.png',
+  'assets/snacks/chips_halo.png',
+  'assets/snacks/kinder.png',
+  'assets/snacks/kinder_halo.png',
+  'assets/snacks/popcorn.png',
+  'assets/snacks/popcorn_halo.png',
+  'assets/snacks/sufganiya.png',
+  'assets/snacks/sufganiya_halo.png',
   'assets/title/title-arrow.png',
   'assets/title/title-button-primary.png',
   'assets/title/title-button-secondary.png',
@@ -381,6 +391,7 @@ const FILES = [
   'js/scenes/world1.js',
   'js/scenes/world2.js',
   'js/scenes/world3.js',
+  'js/snacks.js',
   'js/ui.js',
   'js/walk.js',
   'manifest.webmanifest'

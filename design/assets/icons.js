@@ -9,6 +9,7 @@ const ICON_PAL = {
   M:'#F7C531', m:'#C99A14', V:'#FFF6D6', H:'#F29CC0', h:'#C86E96',
 };
 const ICONS = {
+  // the 5 legendary snacks (popcorn, chips, kinder, cheetos, sufganiya) live in snacks.js — load it after this file
   sword: [
     '.....oo.....',
     '....oLSo....',
@@ -152,19 +153,6 @@ const ICONS = {
     '............',
     '............',
     '............'],
-  popcorn: [
-    '..oo.oo.oo..',
-    '.oVVoVVoVVo.',
-    'oVVVVVVVVVVo',
-    'oVYVVYVVVYVo',
-    '.oRRWWRRWWo.',
-    '.oRRWWRRWWo.',
-    '.oRRWWRRWWo.',
-    '..oRWWRRWo..',
-    '..oRWWRRWo..',
-    '..oRWWRRWo..',
-    '..oooooooo..',
-    '............'],
   phone: [
     '...oooooo...',
     '..oDDDDDDo..',
@@ -204,20 +192,6 @@ const ICONS = {
     '.oKKKoKKKKo.',
     '.oooooooooo.',
     '............',
-    '............'],
-  // legendary snack of world 2: potato chips
-  chips: [
-    '............',
-    '.....ooo....',
-    '....oVMMo...',
-    '...oVMMMMo..',
-    '..oVMMmMMMo.',
-    '.ooMMMMMMmo.',
-    'oVMooMMmMo..',
-    'oMMMMoooo...',
-    'oMMmMMMMo...',
-    '.oMMMmMMo...',
-    '..oooooo....',
     '............'],
   // moves without an icon until 24.11 + the 6 accessories (closet.py)
   chocbite: [

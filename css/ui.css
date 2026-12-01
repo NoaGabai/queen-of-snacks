@@ -348,3 +348,10 @@ body.compact .closet .info { min-height: 0; padding: 6px 12px; }
 /* טלפון לאורך: כל הדף מסובב 90° (engine.js / fit), אז לא צריך לבקש לסובב */
 html.rot body { position: fixed; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; }
 html.rot #rotate { display: none !important; }
+
+/* ניצחון על בוס: הנישנוש האגדי בגדול (64×64 ×3) לצד הטקסט – art-snacks.md */
+.battle .result.big { width: 720px; flex-direction: row; align-items: center; gap: 24px; text-align: right; }
+.battle .result.big .snackBig { width: 192px; height: 192px; flex: none; image-rendering: pixelated; }
+.battle .result.big .col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.battle .result.big .rewards { justify-content: flex-start; }
+body.compact .battle .result.big { top: 50%; transform: translate(-50%, -50%); }

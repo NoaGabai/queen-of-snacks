@@ -1,6 +1,5 @@
 /* Pixel icon set — one grid (12×12, or 8×8 for inline marks), one outline colour, one light direction.
-   Every icon is shown at ×3, so one icon pixel = one game pixel on the 1440×810 stage.
-   מקור: assets/icons.js משיחת העיצוב. אייקונים שנוספו בשיחת הפיתוח מסומנים למטה (זמניים, לאישור העיצוב). */
+   Every icon is shown at ×3, so one icon pixel = one game pixel on the 1440×810 stage. */
 const ICON_PAL = {
   o:'#3A2618', W:'#FFFFFF', L:'#E8EEF2', S:'#A9B4C2', s:'#6E7A8A',
   G:'#F2C54A', g:'#B0821E', R:'#E2231A', r:'#9E1A12', O:'#F39A2C', Y:'#FFE066',
@@ -10,6 +9,7 @@ const ICON_PAL = {
   M:'#F7C531', m:'#C99A14', V:'#FFF6D6', H:'#F29CC0', h:'#C86E96',
 };
 const ICONS = {
+  // the 5 legendary snacks (popcorn, chips, kinder, cheetos, sufganiya) live in snacks.js — load it after this file
   sword: [
     '.....oo.....',
     '....oLSo....',
@@ -153,19 +153,6 @@ const ICONS = {
     '............',
     '............',
     '............'],
-  popcorn: [
-    '..oo.oo.oo..',
-    '.oVVoVVoVVo.',
-    'oVVVVVVVVVVo',
-    'oVYVVYVVVYVo',
-    '.oRRWWRRWWo.',
-    '.oRRWWRRWWo.',
-    '.oRRWWRRWWo.',
-    '..oRWWRRWo..',
-    '..oRWWRRWo..',
-    '..oRWWRRWo..',
-    '..oooooooo..',
-    '............'],
   phone: [
     '...oooooo...',
     '..oDDDDDDo..',
@@ -192,96 +179,6 @@ const ICONS = {
     '.oYOo..oOOo.',
     '.ooo....ooo.',
     '............'],
-
-  // ---- נוספו בשיחת הפיתוח (שלב 3) – זמניים, לאישור/ציור מחדש בשיחת העיצוב ----
-  disk: [
-    '.oooooooooo.',
-    '.oBLLLLSBbo.',
-    '.oBLLsLSBbo.',
-    '.oBLLLLSBbo.',
-    '.oBBBBBBBbo.',
-    '.oBWWWWWWbo.',
-    '.oBWssWWWbo.',
-    '.oBWWWWWWbo.',
-    '.oBWsssWWbo.',
-    '.oBWWWWWWbo.',
-    '.oooooooooo.',
-    '............'],
-  copy: [
-    '............',
-    '.oooooo.....',
-    '.oTTTTo.....',
-    '.oToooooooo.',
-    '.oToTTTTTTo.',
-    '.oToTsssTTo.',
-    '.oToTTTTTTo.',
-    '.oooTsssTTo.',
-    '...oTTTTTTo.',
-    '...oTsssTTo.',
-    '...oooooooo.',
-    '............'],
-  open: [
-    '............',
-    '............',
-    '.oooo.......',
-    'oGGGGoooooo.',
-    'oGGGGGGGGGGo',
-    'oGoooooooooo',
-    'oGoYYYYYYYYo',
-    'oGoYYYYYYYgo',
-    'oGoYYYYYYggo',
-    'oooooooooooo',
-    '............',
-    '............'],
-  trash: [
-    '....oooo....',
-    '.oooooooooo.',
-    '.oLLLLLLSSo.',
-    '.oooooooooo.',
-    '..oLSLSLso..',
-    '..oLSLSLso..',
-    '..oLSLSLso..',
-    '..oLSLSLso..',
-    '..oLSLSLso..',
-    '..oLSLSLso..',
-    '..oooooooo..',
-    '............'],
-  map: [
-    '............',
-    'oooooooooooo',
-    'oQQwoNNnoQwo',
-    'oQRwoNNnoQwo',
-    'oRRRoNnnoQwo',
-    'oQRwoNNnoBbo',
-    'oQQwoNNnoBbo',
-    'oQQwonnnoBbo',
-    'oQQwoNNnoBbo',
-    'oQQwoNNnoQwo',
-    'oooooooooooo',
-    '............'],
-  scooter: [
-    '............',
-    '.oooo.......',
-    '.oCCo....oo.',
-    '.oCco...oSSo',
-    '.oooo...oo..',
-    '.oOOOOOOOo..',
-    'oOOOOOOOOOo.',
-    'ooooooooooo.',
-    '.ooo....ooo.',
-    'oDSDo..oDSDo',
-    'oDDDo..oDDDo',
-    '.ooo....ooo.'],
-  heart: [
-    '.oo..oo.',
-    'oRRooRRo',
-    'oWRRRRro',
-    'oRRRRRro',
-    '.oRRRro.',
-    '..oRro..',
-    '...oo...',
-    '........'],
-
   // sweet flavour: a chocolate bar (art-bible 3.2)
   choc: [
     '............',
@@ -296,34 +193,6 @@ const ICONS = {
     '.oooooooooo.',
     '............',
     '............'],
-  // legendary snack of world 2: potato chips
-  chips: [
-    '............',
-    '.....ooo....',
-    '....oVMMo...',
-    '...oVMMMMo..',
-    '..oVMMmMMMo.',
-    '.ooMMMMMMmo.',
-    'oVMooMMmMo..',
-    'oMMMMoooo...',
-    'oMMmMMMMo...',
-    '.oMMMmMMo...',
-    '..oooooo....',
-    '............'],
-  // אצבעות קינדר – הנישנוש האגדי של בוס 3 (מ-battle_screen.html של העיצוב, 25.11, בלי שינוי)
-  kinder: [
-    '..oooo......',
-    '..oCKo.oooo.',
-    '..oKKo.oCKo.',
-    '..oWeo.oKKo.',
-    '..oWeo.oWeo.',
-    '..oKKo.oWeo.',
-    '..oKKo.oKKo.',
-    '..oWeo.oKKo.',
-    '..oWeo.oWeo.',
-    '..oKKo.oWeo.',
-    '..oooo.oKKo.',
-    '.......oooo.'],
   // moves without an icon until 24.11 + the 6 accessories (closet.py)
   chocbite: [
     '............',
@@ -507,6 +376,94 @@ const ICONS = {
     'occcccccccco',
     '.oooooooooo.',
     '............'],
+  // redrawn from the 7 temporary dev icons (phone.py): saves, map, express, heart
+  disk: [
+    '.oooooooooo.',
+    '.oDDSSSSDDo.',
+    '.oDDSSDSDDo.',
+    '.oDDSSSSDDo.',
+    '.oDDDDDDDDo.',
+    '.oDeeeeeeDo.',
+    '.oDewwwweDo.',
+    '.oDeeeeeeDo.',
+    '.oDewwweeDo.',
+    '.oDeeeeeeDo.',
+    '.oooooooooo.',
+    '............'],
+  copy: [
+    '.ooooooo....',
+    '.oeeeeeo....',
+    '.oeooooooo..',
+    '.oeoeeeeeo..',
+    '.oeoewwweo..',
+    '.oeoeeeeeo..',
+    '.oooewwweo..',
+    '...oeeeeeo..',
+    '...oewweeo..',
+    '...oeeeeeo..',
+    '...ooooooo..',
+    '............'],
+  open: [
+    '............',
+    '.oooo.......',
+    '.oCCCooooo..',
+    '.oCCCCCCCo..',
+    '.oCooooooooo',
+    '.oCoVVVVVVVo',
+    '.ooVVVVVVVo.',
+    '.oVVVVVVVVo.',
+    '.oVVVVVVVo..',
+    '.ooooooooo..',
+    '............',
+    '............'],
+  trash: [
+    '....oooo....',
+    '..oooooooo..',
+    '..oSSSSSSo..',
+    '..oooooooo..',
+    '...oLSLSo...',
+    '...oLSLSo...',
+    '...oLSLSo...',
+    '...oLSLSo...',
+    '...oLSLSo...',
+    '...oLSLSo...',
+    '...oooooo...',
+    '............'],
+  map: [
+    '............',
+    '.ooooooooooo',
+    'oVVVoCCCoVVo',
+    'oVNVoCCCoVVo',
+    'oVNNoCRCoVVo',
+    'oVVNoCRRoNVo',
+    'oVVVoCCRoNNo',
+    'oVVVoCCCoVNo',
+    'oVVVoCCCoVVo',
+    '.ooooooooooo',
+    '............',
+    '............'],
+  scooter: [
+    '............',
+    '........oo..',
+    '.......oSo..',
+    '.oooo..oSo..',
+    '.oOOo..oo...',
+    '.oOOooooooo.',
+    'oooooOOOOOOo',
+    'oOOOOOOOOOOo',
+    '.oooooooooo.',
+    'oDo....oDo..',
+    'oDo....oDo..',
+    '.o......o...'],
+  heart: [
+    '.oo..oo.',
+    'oRRooRRo',
+    'oRWRRRRo',
+    'oRRRRRro',
+    '.oRRRro.',
+    '..oRro..',
+    '...oo...',
+    '........'],
   // 8×8 inline marks
   crunch: [
     '...oo...',
@@ -545,12 +502,10 @@ const ICONS = {
     'oooooooo',
     '........'],
 };
-const _iconCache = {};
 function iconURL(name){
-  if (_iconCache[name]) return _iconCache[name];
   const rows = ICONS[name], h = rows.length, w = Math.max(...rows.map(r=>r.length));
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
   rows.forEach((r,y)=>[...r].forEach((ch,x)=>{ if(ICON_PAL[ch]){ g.fillStyle = ICON_PAL[ch]; g.fillRect(x,y,1,1);} }));
-  return (_iconCache[name] = c.toDataURL());
+  return c.toDataURL();
 }
 function icon(name, extra=''){ const n = ICONS[name].length; return `<img class="ic ${n<=8?'ic-s':'ic-m'} ${extra}" src="${iconURL(name)}" alt="">`; }

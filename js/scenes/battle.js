@@ -381,14 +381,19 @@ const BattleScene = {
     if (up) rewards += `<span>רמה <bdi>${up.level}</bdi>!</span>` + up.moves.map(m => `<span class="legend">מהלך חדש: ${MOVE_NAMES[m]}</span>`).join('');
     if (E.boss) {
       const leg = LEGENDARY[E.legendary];
-      rewards = `<span class="legend">${icon(leg.ic)}${leg.he}</span>` + rewards;
+      rewards = `<span class="legend">${leg.he}</span>` + rewards;
       const nth = ['הראשון', 'השני', 'השלישי', 'הרביעי', 'החמישי'][st.legendary.length] || '';
-      this.result('ניצחון על הבוס!', `${WORLD_NAMES[E.world]} שוחררה. הנישנוש האגדי ${nth} שלך:`, rewards, 'חזרה למטבח', () => this.finish('win'));
+      // הנישנוש בגדול, עם הילה זהובה (assets/snacks/<id>_halo.png, 64×64 ×3 – art-snacks.md), במקום האייקון הקטן
+      this.result('ניצחון על הבוס!', `${WORLD_NAMES[E.world]} שוחררה. הנישנוש האגדי ${nth} שלך:`, rewards, 'חזרה למטבח', () => this.finish('win'),
+        `assets/snacks/${leg.ic}_halo.png`);
     } else this.result('ניצחון', `${E.he} כבר לא ${this.v('חוסם', 'חוסמת')} את הדרך.`, rewards, 'ממשיכים', () => this.finish('win'));
   },
-  result(title, text, rewards, btn, fn) {
-    const r = this.L.q('.result');
-    r.innerHTML = `<h2>${title}</h2><p>${text}</p>${rewards ? `<div class="rewards">${rewards}</div>` : ''}${act({ k: 'go', title: btn })}`;
+  // big = תמונה גדולה לצד הטקסט (הנישנוש האגדי אחרי בוס)
+  result(title, text, rewards, btn, fn, big) {
+    const r = this.L.q('.result'), body = `<h2>${title}</h2><p>${text}</p>${rewards ? `<div class="rewards">${rewards}</div>` : ''}${act({ k: 'go', title: btn })}`;
+    r.classList.toggle('big', !!big);
+    this.L.el.querySelectorAll('.say.bt').forEach(b => b.remove());   // בועות דיבור לא נשארות מעל החלונית (בטלפון היא באמצע המסך)
+    r.innerHTML = big ? `<img class="snackBig" src="${big}" alt=""><div class="col">${body}</div>` : body;
     r.hidden = false; this.L.on('go', fn); this.S.busy = false; this.render(); this.L.focus.refresh('go');
   },
   // סוף הקרב: שומרים את מה שנשאר ומחזירים את השליטה למי שפתח את הקרב
